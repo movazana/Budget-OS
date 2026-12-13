@@ -1,0 +1,2115 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F4EE" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Budget OS" />
+  <title>Budget OS — תקציב ביתי</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23D95B26'/%3E%3Cpath d='M74 36V28a6 6 0 0 0-6-6H28a6 6 0 0 0 0 12h44a6 6 0 0 1 6 6v14H66a8 8 0 0 0 0 16h12a4 4 0 0 0 4-4v-8a4 4 0 0 0-4-4' fill='none' stroke='%23FFF' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M22 28v44a8 8 0 0 0 8 8h44a6 6 0 0 0 6-6V62' fill='none' stroke='%23FFF' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-outer: #EAE5DC;
+      --bg-app: #F7F4EE;
+      --surface: #FFFFFF;
+      --surface-soft: #F1EDE5;
+      --surface-hover: #EAE4D9;
+      --border: rgba(38, 30, 20, 0.08);
+      --border-strong: rgba(38, 30, 20, 0.14);
+      --text: #1B1815;
+      --text-muted: #6C6359;
+      --text-faint: #9A9084;
+
+      --terra: #D95B26;
+      --terra-soft: #FFF0E8;
+      --terra-border: rgba(217, 91, 38, 0.24);
+
+      --emerald: #0E8A5E;
+      --emerald-soft: #E5F6EE;
+      --emerald-border: rgba(14, 138, 94, 0.24);
+
+      --cobalt: #2857D8;
+      --cobalt-soft: #EAF0FF;
+      --cobalt-border: rgba(40, 87, 216, 0.24);
+
+      --crimson: #D63447;
+      --crimson-soft: #FDECEF;
+      --crimson-border: rgba(214, 52, 71, 0.25);
+
+      --ochre: #C48208;
+      --ochre-soft: #FEF5DC;
+      --ochre-border: rgba(196, 130, 8, 0.26);
+
+      --shadow-card: 0 4px 20px rgba(34, 25, 16, 0.055), 0 1px 2px rgba(34, 25, 16, 0.04);
+      --shadow-float: 0 12px 32px rgba(34, 25, 16, 0.14);
+      --nav-bg: rgba(255, 255, 255, 0.94);
+      --overlay: rgba(20, 16, 12, 0.50);
+    }
+
+    [data-theme="dark"] {
+      --bg-outer: #0B0A09;
+      --bg-app: #141210;
+      --surface: #1F1C19;
+      --surface-soft: #2A2622;
+      --surface-hover: #35302B;
+      --border: rgba(255, 245, 232, 0.09);
+      --border-strong: rgba(255, 245, 232, 0.16);
+      --text: #F7F3EC;
+      --text-muted: #ADA397;
+      --text-faint: #7E756B;
+
+      --terra: #FF824D;
+      --terra-soft: rgba(255, 130, 77, 0.16);
+      --terra-border: rgba(255, 130, 77, 0.34);
+
+      --emerald: #34D399;
+      --emerald-soft: rgba(52, 211, 153, 0.15);
+      --emerald-border: rgba(52, 211, 153, 0.32);
+
+      --cobalt: #6EA0FF;
+      --cobalt-soft: rgba(110, 160, 255, 0.16);
+      --cobalt-border: rgba(110, 160, 255, 0.32);
+
+      --crimson: #FF6B7A;
+      --crimson-soft: rgba(255, 107, 122, 0.16);
+      --crimson-border: rgba(255, 107, 122, 0.34);
+
+      --ochre: #FBBF24;
+      --ochre-soft: rgba(251, 191, 36, 0.16);
+      --ochre-border: rgba(251, 191, 36, 0.34);
+
+      --shadow-card: 0 6px 24px rgba(0, 0, 0, 0.36);
+      --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.56);
+      --nav-bg: rgba(26, 23, 20, 0.94);
+      --overlay: rgba(0, 0, 0, 0.72);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Heebo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-outer);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .ltr-num {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg-app);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.08);
+    }
+
+    @media (max-width: 500px) {
+      body { background: var(--bg-app); }
+      .app-shell { max-width: 100%; box-shadow: none; }
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+      background: var(--bg-app);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 900;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--terra-soft), var(--emerald-soft));
+      border: 1px solid var(--terra-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--terra);
+      flex-shrink: 0;
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+      padding: 0;
+    }
+
+    .icon-btn:active { transform: scale(0.93); }
+    .icon-btn:hover { background: var(--surface-soft); }
+
+    .icon-btn.ai-btn {
+      width: auto;
+      padding: 0 11px;
+      gap: 6px;
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .ai-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--emerald);
+    }
+
+    .spin { animation: spin 0.75s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .content {
+      padding: 16px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .greeting-row { display: flex; flex-direction: column; gap: 10px; }
+
+    .greeting-title {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .month-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .month-arrow {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .month-label { font-weight: 800; font-size: 14px; min-width: 74px; text-align: center; }
+
+    .today-chip {
+      padding: 5px 11px;
+      border-radius: 10px;
+      background: var(--terra-soft);
+      color: var(--terra);
+      border: 1px solid var(--terra-border);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .sync-meta {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .hero-kicker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kicker-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--terra); }
+
+    .hero-headline {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin: 0;
+    }
+
+    .hero-sub { font-size: 13px; color: var(--text-muted); margin-top: 4px; font-weight: 500; }
+
+    .pace-badge {
+      min-width: 68px;
+      padding: 8px 10px;
+      border-radius: 16px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .pace-badge.warn { background: var(--ochre-soft); border-color: var(--ochre-border); }
+    .pace-badge.over { background: var(--crimson-soft); border-color: var(--crimson-border); }
+
+    .pace-badge-num { font-size: 19px; font-weight: 900; color: var(--emerald); line-height: 1.1; }
+    .pace-badge.warn .pace-badge-num { color: var(--ochre); }
+    .pace-badge.over .pace-badge-num { color: var(--crimson); }
+    .pace-badge-lbl { font-size: 10px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+
+    .progress-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      overflow: visible;
+      margin: 10px 0 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .pace-tick {
+      position: absolute;
+      top: -3px;
+      width: 3px;
+      height: 16px;
+      border-radius: 3px;
+      background: var(--text);
+      opacity: 0.7;
+      transform: translateX(50%);
+    }
+
+    .hero-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .mini-pill {
+      background: var(--surface-soft);
+      border: 1px solid transparent;
+      border-radius: 15px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .mini-pill:active { transform: scale(0.96); }
+    .mini-val { font-size: 14px; font-weight: 800; line-height: 1.2; }
+    .mini-lbl { font-size: 11px; color: var(--text-muted); font-weight: 600; margin-top: 3px; }
+
+    .bento-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 15px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .bento-card:active { transform: scale(0.97); }
+    .bento-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; }
+    .bento-pct { font-size: 12px; font-weight: 800; }
+    .bento-num-row { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
+    .bento-big { font-size: 22px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; }
+    .bento-denom { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .bento-bar { height: 7px; border-radius: 999px; background: var(--surface-soft); overflow: hidden; }
+    .bento-bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .chip-terra { background: var(--terra-soft); color: var(--terra); }
+    .chip-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .chip-cobalt { background: var(--cobalt-soft); color: var(--cobalt); }
+    .chip-crimson { background: var(--crimson-soft); color: var(--crimson); }
+    .chip-ochre { background: var(--ochre-soft); color: var(--ochre); }
+
+    .strip-card {
+      background: var(--surface);
+      border: 1px solid var(--ochre-border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+    }
+
+    .strip-left { display: flex; align-items: center; gap: 10px; }
+    .strip-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--ochre-soft);
+      color: var(--ochre);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .strip-title { font-size: 13.5px; font-weight: 800; }
+    .strip-sub { font-size: 11.5px; color: var(--text-muted); }
+
+    .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .btn-primary, .btn-secondary, .btn-danger {
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--terra);
+      color: #FFFFFF;
+      border: none;
+      box-shadow: 0 6px 16px rgba(217, 91, 38, 0.25);
+    }
+
+    .btn-secondary {
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+      border: 1px solid var(--cobalt-border);
+    }
+
+    .btn-danger {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      border: 1px solid var(--crimson-border);
+    }
+
+    .btn-primary:active, .btn-secondary:active, .btn-danger:active { transform: scale(0.97); }
+    .btn-primary:disabled, .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; padding: 0 2px; }
+    .sec-title { font-size: 15px; font-weight: 800; }
+    .sec-link { font-size: 12.5px; font-weight: 700; color: var(--cobalt); background: none; border: none; cursor: pointer; font-family: inherit; }
+
+    .cat-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .cat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 15px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+    }
+
+    .cat-card:active { transform: scale(0.985); }
+    .cat-row-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .cat-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .cat-emoji {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .cat-name { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .rollover-tag { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--cobalt-soft); color: var(--cobalt); }
+    .cat-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .cat-amounts { text-align: left; flex-shrink: 0; }
+    .cat-rem { font-size: 14px; font-weight: 800; }
+    .cat-spent-lbl { font-size: 11.5px; color: var(--text-muted); }
+
+    .filter-pills { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; }
+    .filter-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-pill.active { background: var(--text); color: var(--bg-app); border-color: var(--text); }
+
+    .search-input, .input, .select, .textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .search-input { background: var(--surface); }
+    .input:focus, .select:focus, .search-input:focus, .textarea:focus { border-color: var(--terra); background: var(--surface); }
+
+    .tx-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+
+    .tx-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .tx-title { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tx-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .tx-amount { font-size: 15px; font-weight: 900; white-space: nowrap; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 8px calc(10px + env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 7px 4px;
+      border-radius: 15px;
+      cursor: pointer;
+    }
+
+    .nav-item.active { background: var(--terra-soft); color: var(--terra); }
+
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--overlay);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .sheet-backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      padding: 12px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+      box-shadow: var(--shadow-float);
+      animation: slideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .sheet-handle { width: 42px; height: 5px; border-radius: 999px; background: var(--border-strong); margin: 0 auto 14px; }
+    .sheet-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .sheet-title { font-size: 18px; font-weight: 900; margin: 0; }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+
+    .split-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 13px;
+      border-radius: 15px;
+      background: var(--surface-soft);
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .split-row {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px;
+      margin-bottom: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .split-row-top { display: grid; grid-template-columns: 1fr 100px 32px; gap: 7px; align-items: center; }
+
+    .chip-row { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+    .amt-chip {
+      padding: 7px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .amt-chip.smart { background: var(--terra-soft); border-color: var(--terra-border); color: var(--terra); }
+
+    .preview-box {
+      background: var(--surface-soft);
+      border-radius: 16px;
+      padding: 12px;
+      margin: 10px 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+      gap: 10px;
+    }
+
+    .detail-row:last-child { border-bottom: none; }
+
+    .setup-screen {
+      padding: 36px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: var(--text);
+      color: var(--bg-app);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-float);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 95;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .text-emerald { color: var(--emerald); }
+    .text-crimson { color: var(--crimson); }
+    .text-terra { color: var(--terra); }
+    .text-cobalt { color: var(--cobalt); }
+    .text-ochre { color: var(--ochre); }
+    .text-muted { color: var(--text-muted); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+          </svg>
+        </div>
+        <span>Budget OS</span>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="btnTheme" title="מצב בהיר / כהה" aria-label="מצב בהיר או כהה"></button>
+        <button class="icon-btn ai-btn" id="btnAiTop" title="תובנות יועץ">
+          <span>יועץ</span><span class="ai-dot"></span>
+        </button>
+        <button class="icon-btn" id="btnMoveTop" title="העברת תקציב" aria-label="העברת תקציב">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/>
+            <path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btnShareTop" title="שיתוף וחיבור" aria-label="שיתוף וחיבור">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btnSync" title="סנכרון" aria-label="סנכרון">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="content" id="mainView"></main>
+
+    <nav class="bottom-nav" id="bottomNav" aria-label="ניווט ראשי">
+      <button class="nav-item active" data-tab="overview">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="7" height="9" x="3" y="3" rx="2"/><rect width="7" height="5" x="14" y="3" rx="2"/>
+          <rect width="7" height="9" x="14" y="12" rx="2"/><rect width="7" height="5" x="3" y="16" rx="2"/>
+        </svg>
+        <span>סקירה</span>
+      </button>
+      <button class="nav-item" data-tab="transactions">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/>
+          <path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>
+        </svg>
+        <span>תנועות</span>
+      </button>
+      <button class="nav-item" data-tab="cashflow">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
+        </svg>
+        <span>מאזן</span>
+      </button>
+      <button class="nav-item" data-tab="trips">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+        </svg>
+        <span>חופשות</span>
+      </button>
+      <button class="nav-item" data-tab="insights">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+        </svg>
+        <span>תובנות</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="sheet-backdrop" id="sheetBackdrop">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="sheetTitle"></h2>
+        <button class="close-btn" id="sheetClose" aria-label="סגור">✕</button>
+      </div>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---------- Config, Magic Link & Storage ----------
+    const LS_CFG = 'BUDGET_OS_CFG_V1';
+    const LS_CACHE = 'BUDGET_OS_CACHE_V1';
+    const LS_THEME = 'BUDGET_OS_THEME_V1';
+
+    const CAT_ICONS = {
+      'Groceries': '🛒', 'Dining & Coffee': '☕', 'Transportation': '⛽',
+      'Shopping': '🛍️', 'Kids & School': '🧸', 'Gifts & Charity': '🎁',
+      'Health & Fitness': '💊', 'Entertainment': '🎬', 'Housing & Mortgage': '🏠',
+      'Utilities & Telecom': '⚡', 'Insurance': '🛡️', 'Debt & HELOC': '🏦',
+      'Subscriptions': '📱', 'Trips': '✈️', 'Income': '💰',
+      'Internal Transfer': '🔁', 'Credit Card Payment': '💳', 'Other': '📦'
+    };
+
+    const CAT_COLORS = ['#0E8A5E', '#D95B26', '#2857D8', '#C48208', '#D63447', '#7C3AED', '#0891B2', '#DB2777'];
+
+    let cfg = loadCfg();
+    let appData = loadCache();
+    let ui = {
+      theme: loadTheme(),
+      tab: 'overview',
+      selectedMonth: '',
+      txFilter: 'all',
+      txSearch: '',
+      syncing: false,
+      aiCache: {}
+    };
+    let activeChart = null;
+
+    function loadCfg() {
+      try { return JSON.parse(localStorage.getItem(LS_CFG) || 'null'); } catch (e) { return null; }
+    }
+    function saveCfg(next) {
+      cfg = next;
+      try { localStorage.setItem(LS_CFG, JSON.stringify(next)); } catch (e) {}
+    }
+    function loadCache() {
+      try { return JSON.parse(localStorage.getItem(LS_CACHE) || 'null'); } catch (e) { return null; }
+    }
+    function saveCache(data) {
+      appData = data;
+      try { localStorage.setItem(LS_CACHE, JSON.stringify(data)); } catch (e) {}
+    }
+    function loadTheme() {
+      try { return localStorage.getItem(LS_THEME) || 'light'; } catch (e) { return 'light'; }
+    }
+
+    // Parse Magic Link (#setup=<base64 JSON {url, token, name}>) for 1-tap Wife onboarding
+    (function checkMagicLink() {
+      const hash = window.location.hash || '';
+      if (hash.startsWith('#setup=')) {
+        try {
+          const b64 = decodeURIComponent(hash.slice(7));
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(b64))));
+          if (decoded && decoded.url && decoded.token) {
+            saveCfg({ url: decoded.url.trim(), token: decoded.token.trim(), name: (decoded.name || '').trim() });
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+        } catch (err) {
+          console.warn('Invalid setup link', err);
+        }
+      }
+    })();
+
+    // ---------- Server API Bridge (Apps Script JSON via text/plain POST to avoid CORS preflight) ----------
+    async function callApi(apiAction, args = []) {
+      if (!cfg || !cfg.url || !cfg.token) throw new Error('חסרים פרטי חיבור (URL / Token)');
+      const res = await fetch(cfg.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ token: cfg.token, apiAction, args })
+      });
+      const text = await res.text();
+      let json;
+      try { json = JSON.parse(text); } catch (e) {
+        throw new Error('תגובת שרת לא תקינה — ודא שה-Web App פרוש עם גישה Anyone.');
+      }
+      if (!json.ok) throw new Error(json.error || 'שגיאת שרת לא ידועה');
+      return json.data;
+    }
+
+    async function refreshData(silent = false) {
+      if (!cfg || !cfg.url || !cfg.token) { render(); return; }
+      ui.syncing = true;
+      setSyncSpin(true);
+      try {
+        const data = await callApi('getDashboardData', []);
+        saveCache(data);
+        if (!ui.selectedMonth) ui.selectedMonth = (data.today || '').slice(0, 7);
+        render();
+        if (!silent) showToast('הנתונים עודכנו ✓');
+      } catch (err) {
+        showToast(err.message || 'שגיאה בסנכרון');
+        render();
+      } finally {
+        ui.syncing = false;
+        setSyncSpin(false);
+      }
+    }
+
+    // ---------- Formatting & Math Helpers ----------
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+    function fmt(n, showPlus = false) {
+      const val = Number(n || 0);
+      const str = '$' + Math.abs(Math.round(val)).toLocaleString('en-US');
+      if (val < 0) return '<span class="ltr-num">-' + str + '</span>';
+      if (showPlus && val > 0) return '<span class="ltr-num">+' + str + '</span>';
+      return '<span class="ltr-num">' + str + '</span>';
+    }
+    function fmtDec(n) {
+      const val = Number(n || 0);
+      const abs = Math.abs(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return '<span class="ltr-num">' + (val < 0 ? '-' : '') + '$' + abs + '</span>';
+    }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+    function openSheet(title, html, after) {
+      document.getElementById('sheetTitle').textContent = title;
+      document.getElementById('sheetBody').innerHTML = html;
+      document.getElementById('sheetBackdrop').classList.add('open');
+      if (after) after();
+    }
+    function closeSheet() { document.getElementById('sheetBackdrop').classList.remove('open'); }
+    function setSyncSpin(on) {
+      const svg = document.getElementById('btnSync').querySelector('svg');
+      if (svg) svg.classList.toggle('spin', Boolean(on));
+    }
+
+    function greetingText() {
+      const h = new Date().getHours();
+      const part = h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב';
+      const who = cfg && cfg.name ? ', ' + cfg.name : '';
+      return part + who;
+    }
+
+    function getAvailableMonths() {
+      if (!appData) return [];
+      const set = new Set();
+      if (appData.today) set.add(appData.today.slice(0, 7));
+      (appData.transactions || []).forEach(t => { if (t.month) set.add(t.month); });
+      return Array.from(set).sort().reverse();
+    }
+
+    function isNeedsReview(t) {
+      const tb = String(t.taggedBy || '').trim();
+      if (/^(manual|rule|recurring|split|ai|transfer|csv)$/i.test(tb)) return false;
+      return /NeedsReview/i.test(tb) || (/⚠️|דורש שיוך/i.test(t.cleanMerchant || '') && !tb);
+    }
+
+    function displayMerchant(t) {
+      let name = String(t.cleanMerchant || t.description || '').trim();
+      if (!isNeedsReview(t)) {
+        name = name.replace(/⚠️/g, '').trim();
+        if (/^BMO\s*[—-]\s*דורש שיוך$/i.test(name) && t.note) {
+          return String(t.note).trim();
+        }
+      }
+      return name || String(t.description || '');
+    }
+
+    function catDisplayName(catKey) {
+      const c = (appData.categories || []).find(x => x.name === catKey);
+      return c ? (c.hebrewName || c.name) : catKey;
+    }
+
+    function resolveBaseBudgetsForMonth(monthKey) {
+      const res = {};
+      (appData.categories || []).forEach(c => { res[c.name] = Number(c.budget || 0); });
+      const hist = appData.budgetHistory || [];
+      const byCat = {};
+      hist.forEach(h => {
+        if (h.effectiveMonth <= monthKey) {
+          if (!byCat[h.category] || h.effectiveMonth >= byCat[h.category].effectiveMonth) byCat[h.category] = h;
+        }
+      });
+      Object.keys(byCat).forEach(k => { res[k] = Number(byCat[k].budget || 0); });
+      return res;
+    }
+
+    function computeMonthMetrics(monthKey) {
+      const cats = (appData.categories || []).filter(c => c.group !== 'System');
+      const allTxs = appData.transactions || [];
+      const monthTxs = allTxs.filter(t => t.month === monthKey);
+      const baseBudgets = resolveBaseBudgetsForMonth(monthKey);
+
+      // Apply month-only Budget Transfers
+      const transfers = (appData.budgetTransfers || []).filter(tr => tr.month === monthKey);
+      const transferAdj = {};
+      transfers.forEach(tr => {
+        transferAdj[tr.fromCategory] = (transferAdj[tr.fromCategory] || 0) - Number(tr.amount || 0);
+        transferAdj[tr.toCategory] = (transferAdj[tr.toCategory] || 0) + Number(tr.amount || 0);
+      });
+
+      // Positive-only Rollover starting rolloverStartMonth
+      const rollStart = appData.rolloverStartMonth || '2027-01';
+      const rolloverMap = {};
+      if (monthKey > rollStart) {
+        const prevMonths = getAvailableMonths().filter(m => m >= rollStart && m < monthKey).sort();
+        cats.filter(c => c.rollover).forEach(c => {
+          let carry = 0;
+          prevMonths.forEach(pm => {
+            const pmBase = resolveBaseBudgetsForMonth(pm)[c.name] || 0;
+            const pmTr = (appData.budgetTransfers || []).filter(tr => tr.month === pm).reduce((s, tr) => {
+              if (tr.toCategory === c.name) return s + Number(tr.amount || 0);
+              if (tr.fromCategory === c.name) return s - Number(tr.amount || 0);
+              return s;
+            }, 0);
+            const pmSpent = allTxs
+              .filter(t => t.month === pm && t.category === c.name && t.amount < 0)
+              .reduce((s, t) => s + Math.abs(t.amount), 0);
+            carry = Math.max(0, pmBase + pmTr + carry - pmSpent);
+          });
+          rolloverMap[c.name] = Math.round(carry);
+        });
+      }
+
+      const spentByCat = {};
+      let incomeTotal = 0;
+      monthTxs.forEach(t => {
+        if (t.category === 'Internal Transfer' || t.category === 'Credit Card Payment') return;
+        if (t.category === 'Income' || t.amount > 0) {
+          if (t.category === 'Income') incomeTotal += Number(t.amount || 0);
+          else spentByCat[t.category] = (spentByCat[t.category] || 0) - Number(t.amount || 0);
+        } else {
+          spentByCat[t.category] = (spentByCat[t.category] || 0) + Math.abs(Number(t.amount || 0));
+        }
+      });
+
+      const catStats = cats.map((c, idx) => {
+        const base = baseBudgets[c.name] || 0;
+        const adj = transferAdj[c.name] || 0;
+        const rolled = rolloverMap[c.name] || 0;
+        const effectiveBudget = Math.max(0, base + adj + rolled);
+        const spent = Math.max(0, spentByCat[c.name] || 0);
+        const rem = effectiveBudget - spent;
+        const pct = effectiveBudget > 0 ? Math.round((spent / effectiveBudget) * 100) : (spent > 0 ? 100 : 0);
+        return {
+          ...c,
+          baseBudget: base,
+          transferAdj: adj,
+          rolledIn: rolled,
+          effectiveBudget,
+          spent,
+          rem,
+          pct,
+          emoji: CAT_ICONS[c.name] || '📌',
+          color: CAT_COLORS[idx % CAT_COLORS.length]
+        };
+      });
+
+      const isFixedGroup = g => /fixed|mandatory|קבוע/i.test(String(g || ''));
+      const fixedCats = catStats.filter(c => isFixedGroup(c.group));
+      const dailyCats = catStats.filter(c => !isFixedGroup(c.group));
+
+      const discBudget = dailyCats.reduce((s, c) => s + c.effectiveBudget, 0);
+      const discSpent = dailyCats.reduce((s, c) => s + c.spent, 0);
+      const discRem = discBudget - discSpent;
+
+      const fixedBudget = fixedCats.reduce((s, c) => s + c.effectiveBudget, 0);
+      const fixedSpent = fixedCats.reduce((s, c) => s + c.spent, 0);
+
+      // Accounts & True Free Cashflow
+      const accs = appData.accounts || [];
+      const bmo = accs.find(a => /bmo|chequing/i.test(a.institution + ' ' + a.name)) || { name: 'BMO Chequing', balance: 0, balanceDate: '' };
+      const td = accs.find(a => /td|visa/i.test(a.institution + ' ' + a.name)) || { name: 'TD Visa', balance: 0, balanceDate: '' };
+
+      // Upcoming BMO recurring bills not yet matched this month
+      const recurring = appData.recurring || [];
+      const upcomingBmo = [];
+      recurring.forEach(r => {
+        const isBmo = /bmo|chequing/i.test(String(r.account || r.notes || ''));
+        const kw = String(r.keyword || r.name || '').toUpperCase();
+        const matched = monthTxs.some(t => (t.description + ' ' + t.cleanMerchant).toUpperCase().includes(kw));
+        if (!matched && Number(r.expectedAmount || 0) > 0) {
+          upcomingBmo.push({ ...r, isBmo, matched });
+        }
+      });
+      const upcomingBmoSum = upcomingBmo.filter(r => r.isBmo).reduce((s, r) => s + Number(r.expectedAmount || 0), 0);
+      const trueFree = Number(bmo.balance || 0) - upcomingBmoSum - Math.abs(Number(td.balance || 0));
+
+      const totalSpent = discSpent + fixedSpent;
+      const netCashflow = incomeTotal - totalSpent;
+      const savingsPct = incomeTotal > 0 ? Math.round((netCashflow / incomeTotal) * 100) : 0;
+      const reviewTxs = monthTxs.filter(t => isNeedsReview(t));
+
+      return {
+        monthKey, monthTxs, catStats, fixedCats, dailyCats, transfers,
+        discBudget, discSpent, discRem, fixedBudget, fixedSpent,
+        bmo, td, upcomingBmo, upcomingBmoSum, trueFree,
+        incomeTotal, totalSpent, netCashflow, savingsPct, reviewTxs
+      };
+    }
+
+    // ---------- Theme ----------
+    function applyTheme() {
+      const isDark = ui.theme === 'dark';
+      document.documentElement.setAttribute('data-theme', ui.theme);
+      document.getElementById('metaThemeColor').setAttribute('content', isDark ? '#141210' : '#F7F4EE');
+      try { localStorage.setItem(LS_THEME, ui.theme); } catch (e) {}
+      document.getElementById('btnTheme').innerHTML = isDark
+        ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>'
+        : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+    }
+
+    // ---------- Main Render ----------
+    function render() {
+      const main = document.getElementById('mainView');
+      const nav = document.getElementById('bottomNav');
+      if (activeChart) { activeChart.destroy(); activeChart = null; }
+
+      if (!cfg || !cfg.url || !cfg.token) {
+        nav.classList.add('hidden');
+        renderSetup(main);
+        return;
+      }
+
+      nav.classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === ui.tab));
+
+      if (!appData) {
+        main.innerHTML = `<div class="card" style="text-align:center; padding:36px 20px;">
+          <div style="font-size:28px; margin-bottom:10px;">⏳</div>
+          <div style="font-weight:800; font-size:16px;">טוען את הנתונים מ-Google Sheets...</div>
+          <div class="text-muted" style="font-size:13px; margin-top:6px;">בפעמים הבאות הטעינה תהיה מיידית מהמטמון</div>
+        </div>`;
+        return;
+      }
+
+      const months = getAvailableMonths();
+      if (!ui.selectedMonth || !months.includes(ui.selectedMonth)) {
+        ui.selectedMonth = months[0] || (appData.today || '2026-12').slice(0, 7);
+      }
+
+      const m = computeMonthMetrics(ui.selectedMonth);
+      if (ui.tab === 'overview') renderOverview(main, m, months);
+      else if (ui.tab === 'transactions') renderTransactions(main, m);
+      else if (ui.tab === 'cashflow') renderCashflow(main, m);
+      else if (ui.tab === 'trips') renderTrips(main);
+      else renderInsights(main, m);
+    }
+
+    function renderSetup(main) {
+      main.innerHTML = `
+        <div class="setup-screen">
+          <div class="card">
+            <h1 class="greeting-title" style="margin-bottom:6px;">חיבור Budget OS 🔑</h1>
+            <p class="text-muted" style="font-size:13.5px; line-height:1.5; margin:0 0 16px;">
+              הזן פעם אחת את כתובת ה-Web App מ-Google Apps Script ואת ה-Token שהגדרת בגיליון. הנתונים נשמרים מקומית רק על המכשיר שלך.
+            </p>
+            <div class="field">
+              <label>כתובת Apps Script Web App URL</label>
+              <input class="input ltr-num" id="setupUrl" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(cfg && cfg.url || '')}" />
+            </div>
+            <div class="field">
+              <label>סיסמת גישה (API Token)</label>
+              <input class="input ltr-num" type="password" id="setupToken" placeholder="הזן את ה-Token מהגיליון" value="${esc(cfg && cfg.token || '')}" />
+            </div>
+            <div class="field">
+              <label>שם לתצוגה בברכה (אופציונלי)</label>
+              <input class="input" id="setupName" placeholder="למשל: משה" value="${esc(cfg && cfg.name || 'משה')}" />
+            </div>
+            <button class="btn-primary" id="btnConnectNow" style="width:100%;">התחבר וטען נתונים</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('btnConnectNow').addEventListener('click', () => {
+        const url = document.getElementById('setupUrl').value.trim();
+        const token = document.getElementById('setupToken').value.trim();
+        const name = document.getElementById('setupName').value.trim();
+        if (!url.startsWith('https://') || !token) {
+          showToast('יש למלא כתובת HTTPS תקינה ו-Token');
+          return;
+        }
+        saveCfg({ url, token, name });
+        render();
+        refreshData(false);
+      });
+    }
+
+    function renderOverview(main, m, months) {
+      const mIdx = months.indexOf(m.monthKey);
+      const pctSpent = m.discBudget > 0 ? Math.min(100, Math.round((m.discSpent / m.discBudget) * 100)) : 0;
+      const fixedPct = m.fixedBudget > 0 ? Math.min(100, Math.round((m.fixedSpent / m.fixedBudget) * 100)) : 0;
+      const isCurMonth = m.monthKey === (appData.today || '').slice(0, 7);
+      const dayOfMonth = isCurMonth ? parseInt((appData.today || '2026-12-15').slice(8, 10), 10) : 30;
+      const expectedPct = Math.min(100, Math.round((dayOfMonth / 30) * 100));
+      const paceCls = m.discRem < 0 ? 'over' : (pctSpent > expectedPct + 12 ? 'warn' : '');
+      const paceText = m.discRem < 0 ? 'חריגה' : (paceCls === 'warn' ? 'קצב מהיר' : 'קצב תקין');
+
+      main.innerHTML = `
+        <div class="greeting-row">
+          <h1 class="greeting-title">${esc(greetingText())}</h1>
+          <div class="month-bar">
+            <div class="month-pill">
+              <button class="month-arrow" id="prevMonth" aria-label="חודש קודם">‹</button>
+              <span class="month-label ltr-num">${esc(m.monthKey)}</span>
+              <button class="month-arrow" id="nextMonth" aria-label="חודש הבא">›</button>
+              ${!isCurMonth ? `<button class="today-chip" id="goToday">החודש</button>` : ''}
+            </div>
+            <span class="sync-meta">${ui.syncing ? 'מסנכרן...' : (appData.lastSync && appData.lastSync.time ? 'עודכן ' + esc(appData.lastSync.time.slice(11, 16)) : 'מחובר')}</span>
+          </div>
+        </div>
+
+        <section class="card">
+          <div class="hero-top">
+            <div>
+              <div class="hero-kicker"><span class="kicker-dot"></span><span>תקציב שוטף · יום ${dayOfMonth}</span></div>
+              <div class="hero-headline ${m.discRem < 0 ? 'text-crimson' : ''}">${m.discRem < 0 ? 'חריגה ' + fmt(Math.abs(m.discRem)) : 'נותרו ' + fmt(m.discRem)}</div>
+              <div class="hero-sub">הוצאו ${fmt(m.discSpent)} מתוך ${fmt(m.discBudget)}</div>
+            </div>
+            <div class="pace-badge ${paceCls}">
+              <div class="pace-badge-num ltr-num">${pctSpent}%</div>
+              <div class="pace-badge-lbl">${paceText}</div>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${pctSpent}%; background:${paceCls === 'over' ? 'var(--crimson)' : (paceCls === 'warn' ? 'var(--terra)' : 'var(--emerald)')};"></div>
+            ${isCurMonth ? `<div class="pace-tick" style="right:${expectedPct}%;"></div>` : ''}
+          </div>
+
+          <div class="hero-metrics">
+            <div class="mini-pill" id="openBmoSheet">
+              <div class="mini-val text-emerald">${fmt(m.bmo.balance)}</div>
+              <div class="mini-lbl">BMO עו״ש</div>
+            </div>
+            <div class="mini-pill" id="openTdSheet">
+              <div class="mini-val text-crimson">${fmt(m.td.balance)}</div>
+              <div class="mini-lbl">TD Visa</div>
+            </div>
+            <div class="mini-pill" id="openLiquiditySheet">
+              <div class="mini-val ${m.trueFree < 0 ? 'text-crimson' : 'text-emerald'}">${fmt(m.trueFree)}</div>
+              <div class="mini-lbl">פנוי אמיתי</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="bento-grid">
+          <div class="bento-card" id="openFixedSheet">
+            <div class="bento-head">
+              <span>קבועות חובה</span>
+              <span class="bento-pct text-terra ltr-num">${fixedPct}%</span>
+            </div>
+            <div class="bento-num-row">
+              <span class="bento-big">${fmt(m.fixedSpent)}</span>
+              <span class="bento-denom">/ ${fmt(m.fixedBudget)}</span>
+            </div>
+            <div class="bento-bar"><div class="bento-bar-fill" style="width:${fixedPct}%; background:var(--terra);"></div></div>
+            <span class="status-chip chip-terra">${m.upcomingBmo.length} ממתינים · ${fmt(m.upcomingBmoSum)}</span>
+          </div>
+
+          <div class="bento-card" id="openCashflowTab">
+            <div class="bento-head">
+              <span>תזרים נטו</span>
+              <span class="bento-pct text-emerald ltr-num">${m.savingsPct}%</span>
+            </div>
+            <div class="bento-num-row">
+              <span class="bento-big ${m.netCashflow >= 0 ? 'text-emerald' : 'text-crimson'}">${fmt(m.netCashflow, true)}</span>
+            </div>
+            <div class="bento-bar"><div class="bento-bar-fill" style="width:${Math.max(6, Math.min(100, m.savingsPct * 2))}%; background:var(--emerald);"></div></div>
+            <span class="status-chip chip-emerald">הכנסות ${fmt(m.incomeTotal)}</span>
+          </div>
+        </section>
+
+        ${m.reviewTxs.length > 0 ? `
+        <section class="strip-card" id="openReviewStrip">
+          <div class="strip-left">
+            <div class="strip-icon">⚠️</div>
+            <div>
+              <div class="strip-title">${m.reviewTxs.length} תנועות ממתינות לשיוך</div>
+              <div class="strip-sub">לחיצה למעבר מהיר ועריכה או פיצול</div>
+            </div>
+          </div>
+          <span class="status-chip chip-ochre">טפל ›</span>
+        </section>` : ''}
+
+        <section class="quick-actions">
+          <button class="btn-secondary" id="btnMoveQuick"><span>⇄</span><span>העבר תקציב</span></button>
+          <button class="btn-primary" id="btnAddQuick"><span>+</span><span>הוצאה חדשה</span></button>
+        </section>
+
+        <div class="sec-head">
+          <span class="sec-title">קטגוריות שוטפות</span>
+          <button class="sec-link" id="btnSeeAllTx">כל התנועות ‹</button>
+        </div>
+
+        <section class="cat-list">
+          ${m.dailyCats.map(c => {
+            const isOver = c.rem < 0;
+            const barColor = isOver ? 'var(--crimson)' : (c.pct >= 85 ? 'var(--ochre)' : c.color);
+            return `
+              <div class="cat-card" data-cat-key="${esc(c.name)}">
+                <div class="cat-row-top">
+                  <div class="cat-id">
+                    <div class="cat-emoji">${c.emoji}</div>
+                    <div>
+                      <div class="cat-name">
+                        <span>${esc(c.hebrewName || c.name)}</span>
+                        ${c.rollover ? `<span class="rollover-tag">🔄 מתגלגל</span>` : ''}
+                      </div>
+                      <div class="cat-sub">
+                        ${fmt(c.spent)} מתוך ${fmt(c.effectiveBudget)}
+                        ${c.rolledIn > 0 ? ` (+$${c.rolledIn} גלגול)` : ''}
+                        ${c.transferAdj !== 0 ? ` (${c.transferAdj > 0 ? '+' : ''}$${c.transferAdj} העברה)` : ''}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="cat-amounts">
+                    <div class="cat-rem ${isOver ? 'text-crimson' : 'text-emerald'}">${isOver ? 'חריגה ' + fmt(Math.abs(c.rem)) : 'נותרו ' + fmt(c.rem)}</div>
+                    <div class="cat-spent-lbl ltr-num">${c.pct}%</div>
+                  </div>
+                </div>
+                <div class="bento-bar"><div class="bento-bar-fill" style="width:${Math.min(100, c.pct)}%; background:${barColor};"></div></div>
+              </div>
+            `;
+          }).join('')}
+        </section>
+      `;
+
+      document.getElementById('prevMonth').addEventListener('click', () => {
+        if (mIdx < months.length - 1) { ui.selectedMonth = months[mIdx + 1]; render(); }
+      });
+      document.getElementById('nextMonth').addEventListener('click', () => {
+        if (mIdx > 0) { ui.selectedMonth = months[mIdx - 1]; render(); }
+      });
+      const goToday = document.getElementById('goToday');
+      if (goToday) goToday.addEventListener('click', () => { ui.selectedMonth = months[0]; render(); });
+
+      document.getElementById('openBmoSheet').addEventListener('click', () => openLiquiditySheet(m));
+      document.getElementById('openLiquiditySheet').addEventListener('click', () => openLiquiditySheet(m));
+      document.getElementById('openTdSheet').addEventListener('click', () => openTdSheet(m));
+      document.getElementById('openFixedSheet').addEventListener('click', () => openFixedSheet(m));
+      document.getElementById('openCashflowTab').addEventListener('click', () => { ui.tab = 'cashflow'; render(); });
+      document.getElementById('btnMoveQuick').addEventListener('click', () => openMoveBudgetSheet(m));
+      document.getElementById('btnAddQuick').addEventListener('click', openAddTxSheet);
+      document.getElementById('btnSeeAllTx').addEventListener('click', () => { ui.tab = 'transactions'; render(); });
+      const strip = document.getElementById('openReviewStrip');
+      if (strip) strip.addEventListener('click', () => { ui.tab = 'transactions'; ui.txFilter = 'review'; render(); });
+      main.querySelectorAll('.cat-card').forEach(el => {
+        el.addEventListener('click', () => openCategorySheet(m, el.dataset.catKey));
+      });
+    }
+
+    function renderTransactions(main, m) {
+      const q = ui.txSearch.trim().toLowerCase();
+      const list = m.monthTxs.filter(t => {
+        const isRev = isNeedsReview(t);
+        const isSp = t.taggedBy === 'Split' || /__S\d+$/.test(t.id);
+        if (ui.txFilter === 'review' && !isRev) return false;
+        if (ui.txFilter === 'split' && !isSp) return false;
+        if (ui.txFilter === 'income' && t.amount <= 0) return false;
+        if (q && !(t.cleanMerchant + ' ' + t.description + ' ' + catDisplayName(t.category) + ' ' + t.note).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      main.innerHTML = `
+        <div class="sec-head" style="margin-top:0;">
+          <h1 class="greeting-title" style="font-size:22px;">תנועות (${esc(m.monthKey)})</h1>
+          <button class="today-chip" id="btnAddTxTop">+ תנועה</button>
+        </div>
+
+        <input type="search" class="search-input" id="txSearch" placeholder="חפש בית עסק, קטגוריה או הערה..." value="${esc(ui.txSearch)}" />
+
+        <div class="filter-pills">
+          <button class="filter-pill ${ui.txFilter === 'all' ? 'active' : ''}" data-f="all">הכל (${m.monthTxs.length})</button>
+          <button class="filter-pill ${ui.txFilter === 'review' ? 'active' : ''}" data-f="review">דורש שיוך ⚠️ (${m.reviewTxs.length})</button>
+          <button class="filter-pill ${ui.txFilter === 'split' ? 'active' : ''}" data-f="split">מפוצלות ✂️</button>
+          <button class="filter-pill ${ui.txFilter === 'income' ? 'active' : ''}" data-f="income">הכנסות</button>
+        </div>
+
+        <div class="cat-list">
+          ${list.length === 0 ? '<div class="card text-muted" style="text-align:center;">אין תנועות תואמות</div>' : list.map(t => {
+            const isSp = t.taggedBy === 'Split' || /__S\d+$/.test(t.id);
+            return `
+              <div class="tx-item" data-tx-id="${esc(t.id)}">
+                <div class="tx-left">
+                  <div class="cat-emoji" style="width:38px;height:38px;font-size:17px;">${CAT_ICONS[t.category] || '📌'}</div>
+                  <div>
+                    <div class="tx-title">
+                      <span>${esc(displayMerchant(t))}</span>
+                      ${isSp ? '<span class="rollover-tag">✂️ מפוצל</span>' : ''}
+                    </div>
+                    <div class="tx-meta">${esc(catDisplayName(t.category))} · ${esc(t.account)} · <span class="ltr-num">${esc(t.date)}</span>${t.note ? ' · ' + esc(t.note) : ''}</div>
+                  </div>
+                </div>
+                <div class="tx-amount ${t.amount >= 0 ? 'text-emerald' : 'text-crimson'}">${fmtDec(t.amount)}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      document.getElementById('btnAddTxTop').addEventListener('click', openAddTxSheet);
+      document.getElementById('txSearch').addEventListener('input', e => {
+        ui.txSearch = e.target.value;
+        render();
+        const inp = document.getElementById('txSearch');
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      });
+      main.querySelectorAll('.filter-pill').forEach(b => b.addEventListener('click', () => { ui.txFilter = b.dataset.f; render(); }));
+      main.querySelectorAll('.tx-item').forEach(el => el.addEventListener('click', () => openEditTxSheet(el.dataset.txId, false)));
+    }
+
+    function renderCashflow(main, m) {
+      main.innerHTML = `
+        <h1 class="greeting-title" style="font-size:22px;">מאזן ותזרים (${esc(m.monthKey)})</h1>
+
+        <div class="card">
+          <div class="detail-row"><span>הכנסות החודש</span><strong class="text-emerald">${fmt(m.incomeTotal, true)}</strong></div>
+          <div class="detail-row"><span>הוצאות שוטפות</span><strong>${fmt(-m.discSpent)}</strong></div>
+          <div class="detail-row"><span>קבועות חובה</span><strong>${fmt(-m.fixedSpent)}</strong></div>
+          <div class="detail-row"><strong>תזרים נטו</strong><strong class="${m.netCashflow >= 0 ? 'text-emerald' : 'text-crimson'}">${fmt(m.netCashflow, true)} (${m.savingsPct}%)</strong></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title" style="margin-bottom:10px;">חלוקת הוצאות שוטפות</div>
+          <div style="position:relative; height:240px;"><canvas id="catChart"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head" style="margin:0 0 8px;">
+            <span class="sec-title">העברות תקציב החודש (${m.transfers.length})</span>
+            <button class="sec-link" id="btnNewMoveCf">+ העברה</button>
+          </div>
+          ${m.transfers.length === 0 ? '<p class="text-muted" style="font-size:13px; margin:0;">לא בוצעו העברות תקציב החודש.</p>' : m.transfers.map(tr => `
+            <div class="detail-row">
+              <span>${esc(catDisplayName(tr.fromCategory))} ← <strong>${esc(catDisplayName(tr.toCategory))}</strong></span>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="status-chip chip-cobalt">${fmt(tr.amount)}</span>
+                <button class="close-btn del-tr-btn" data-tr-id="${esc(tr.id)}" title="בטל העברה" style="width:26px;height:26px;font-size:12px;">✕</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      document.getElementById('btnNewMoveCf').addEventListener('click', () => openMoveBudgetSheet(m));
+      main.querySelectorAll('.del-tr-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          try {
+            const data = await callApi('deleteBudgetTransfer', [btn.dataset.trId]);
+            saveCache(data);
+            render();
+            showToast('ההעברה בוטלה ✓');
+          } catch (e) { showToast(e.message); btn.disabled = false; }
+        });
+      });
+
+      const chartCats = m.dailyCats.filter(c => c.spent > 0);
+      if (chartCats.length > 0 && window.Chart) {
+        const isDark = ui.theme === 'dark';
+        activeChart = new Chart(document.getElementById('catChart').getContext('2d'), {
+          type: 'doughnut',
+          data: {
+            labels: chartCats.map(c => c.hebrewName || c.name),
+            datasets: [{ data: chartCats.map(c => Math.round(c.spent)), backgroundColor: chartCats.map(c => c.color), borderColor: isDark ? '#1F1C19' : '#FFFFFF', borderWidth: 3 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: { legend: { position: 'bottom', rtl: true, labels: { color: isDark ? '#F7F3EC' : '#1B1815', font: { family: 'Heebo', size: 12 }, usePointStyle: true } } }
+          }
+        });
+      }
+    }
+
+    function renderTrips(main) {
+      const trips = appData.trips || [];
+      const allTxs = appData.transactions || [];
+      main.innerHTML = `
+        <div class="sec-head" style="margin-top:0;">
+          <h1 class="greeting-title" style="font-size:22px;">מעטפות חופשות</h1>
+          <button class="today-chip" id="btnNewTrip">+ חופשה</button>
+        </div>
+        ${trips.length === 0 ? '<div class="card text-muted" style="text-align:center;">אין חופשות מוגדרות עדיין</div>' : trips.map(tr => {
+          const spent = allTxs.filter(t => t.trip === tr.name && t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0);
+          const bud = Number(tr.budget || 0);
+          const pct = bud > 0 ? Math.min(100, Math.round((spent / bud) * 100)) : 0;
+          return `
+            <div class="card">
+              <div class="bento-head" style="margin-bottom:6px;">
+                <span style="font-size:15px;">✈️ ${esc(tr.name)}</span>
+                <span class="status-chip chip-cobalt ltr-num">${esc(tr.startDate || '')}</span>
+              </div>
+              <div class="bento-num-row" style="margin-bottom:8px;">
+                <span class="bento-big">${fmt(spent)}</span>
+                <span class="bento-denom">מתוך ${fmt(bud)}</span>
+              </div>
+              <div class="bento-bar"><div class="bento-bar-fill" style="width:${pct}%; background:var(--cobalt);"></div></div>
+              <div class="cat-sub" style="margin-top:8px;">נותרו ${fmt(bud - spent)}</div>
+            </div>
+          `;
+        }).join('')}
+      `;
+      document.getElementById('btnNewTrip').addEventListener('click', openNewTripSheet);
+    }
+
+    function renderInsights(main, m) {
+      const cachedAi = ui.aiCache[m.monthKey] || '';
+      main.innerHTML = `
+        <h1 class="greeting-title" style="font-size:22px;">תובנות וכלים</h1>
+
+        <div class="card" style="border-color:var(--emerald-border);">
+          <div class="sec-head" style="margin:0 0 10px;">
+            <span class="sec-title">✨ ניתוח AI לחודש ${esc(m.monthKey)}</span>
+            <button class="today-chip" id="btnRunAi">נתח עכשיו</button>
+          </div>
+          <div id="aiResultBox" style="font-size:13.5px; line-height:1.6; white-space:pre-line;">
+            ${cachedAi ? esc(cachedAi) : '<span class="text-muted">לחץ על "נתח עכשיו" לקבלת תובנות חודשיות מ-Gemini על בסיס הנתונים האמיתיים שלך.</span>'}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title" style="margin-bottom:10px;">כלי ניהול מתקדמים</div>
+          <div style="display:flex; flex-direction:column; gap:9px;">
+            <button class="btn-secondary" id="btnCsvImport" style="width:100%;">📥 ייבוא והעשרת CSV מהבנק</button>
+            <button class="btn-secondary" id="btnSmartRules" style="width:100%;">⚡ החל חוקים חכמים מחדש</button>
+            <button class="btn-secondary" id="btnShareFromTools" style="width:100%;">🔗 קישור כניסה מהיר לאשתי / הגדרות חיבור</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btnRunAi').addEventListener('click', async () => {
+        const box = document.getElementById('aiResultBox');
+        box.textContent = 'מנתח את הנתונים... ⏳';
+        try {
+          const res = await callApi('getAiMonthlyInsights', [m.monthKey]);
+          const txt = typeof res === 'string' ? res : (res && (res.insights || res.text) || JSON.stringify(res));
+          ui.aiCache[m.monthKey] = txt;
+          box.textContent = txt;
+        } catch (e) { box.textContent = 'שגיאה: ' + e.message; }
+      });
+
+      document.getElementById('btnCsvImport').addEventListener('click', openCsvSheet);
+      document.getElementById('btnSmartRules').addEventListener('click', async () => {
+        showToast('מריץ חוקים חכמים...');
+        try {
+          await callApi('reapplySmartRules', []);
+          await refreshData(true);
+          showToast('החוקים הוחלו מחדש ✓');
+        } catch (e) { showToast(e.message); }
+      });
+      document.getElementById('btnShareFromTools').addEventListener('click', openShareSheet);
+    }
+
+    // ---------- Sheets ----------
+    function openLiquiditySheet(m) {
+      openSheet('BMO Chequing ונזילות אמיתית', `
+        <div class="detail-row"><span>יתרת BMO Chequing</span><strong class="text-emerald">${fmtDec(m.bmo.balance)}</strong></div>
+        <div class="detail-row"><span>חיובים קבועים שבדרך ב-BMO</span><strong class="text-ochre">${fmt(-m.upcomingBmoSum)}</strong></div>
+        <div class="detail-row"><span>יתרת TD Visa לכיסוי</span><strong class="text-crimson">${fmtDec(m.td.balance)}</strong></div>
+        <div class="detail-row"><strong>פנוי אמיתי בעו״ש</strong><strong class="${m.trueFree < 0 ? 'text-crimson' : 'text-emerald'}" style="font-size:17px;">${fmt(m.trueFree)}</strong></div>
+        <p class="text-muted" style="font-size:12px; margin:8px 0 14px;">עודכן: ${esc(m.bmo.balanceDate || '—')}</p>
+        <button class="btn-secondary" id="btnRecBmo" style="width:100%;">⚖️ אזן יתרת BMO Chequing</button>
+      `, () => {
+        document.getElementById('btnRecBmo').addEventListener('click', () => openReconcileSheet(m.bmo));
+      });
+    }
+
+    function openTdSheet(m) {
+      openSheet('TD Aeroplan Visa', `
+        <div class="detail-row"><span>יתרה נוכחית בכרטיס</span><strong class="text-crimson">${fmtDec(m.td.balance)}</strong></div>
+        <div class="detail-row"><span>עדכון אחרון</span><strong class="ltr-num">${esc(m.td.balanceDate || '—')}</strong></div>
+        <button class="btn-secondary" id="btnRecTd" style="width:100%; margin-top:12px;">⚖️ אזן יתרת TD Visa</button>
+      `, () => {
+        document.getElementById('btnRecTd').addEventListener('click', () => openReconcileSheet(m.td));
+      });
+    }
+
+    function openReconcileSheet(acc) {
+      openSheet('⚖️ איזון יתרה — ' + (acc.name || ''), `
+        <div class="field">
+          <label>יתרה נוכחית בגיליון: ${fmtDec(acc.balance)}</label>
+          <input class="input ltr-num" type="number" step="0.01" id="recActual" value="${Number(acc.balance || 0)}" placeholder="הזן יתרה אמיתית מהבנק" />
+        </div>
+        <div class="field">
+          <label>הערה (אופציונלי)</label>
+          <input class="input" id="recNote" placeholder="למשל: איזון מול אפליקציית הבנק" />
+        </div>
+        <button class="btn-primary" id="btnDoRec" style="width:100%;">עדכן יתרה בגיליון</button>
+      `, () => {
+        document.getElementById('btnDoRec').addEventListener('click', async () => {
+          const actual = parseFloat(document.getElementById('recActual').value);
+          if (isNaN(actual)) { showToast('סכום לא תקין'); return; }
+          const btn = document.getElementById('btnDoRec');
+          btn.disabled = true; btn.textContent = 'מעדכן...';
+          try {
+            const data = await callApi('reconcileAccountBalance', [acc.id, actual, [], document.getElementById('recNote').value.trim()]);
+            saveCache(data);
+            closeSheet();
+            render();
+            showToast('היתרה אוזנה ✓');
+          } catch (e) { showToast(e.message); btn.disabled = false; btn.textContent = 'עדכן יתרה בגיליון'; }
+        });
+      });
+    }
+
+    function openFixedSheet(m) {
+      openSheet('קבועות חובה וחיובים שבדרך', `
+        <div class="sec-title" style="font-size:13.5px; margin-bottom:8px;">קטגוריות קבועות החודש</div>
+        ${m.fixedCats.map(c => `
+          <div class="detail-row">
+            <span>${c.emoji} ${esc(c.hebrewName || c.name)}</span>
+            <strong>${fmt(c.spent)} / ${fmt(c.effectiveBudget)}</strong>
+          </div>
+        `).join('')}
+        <div class="sec-title" style="font-size:13.5px; margin:14px 0 8px;">חיובים קבועים שעוד לא ירדו (${m.upcomingBmo.length})</div>
+        ${m.upcomingBmo.length === 0 ? '<p class="text-muted" style="font-size:13px;">כל החיובים הקבועים כבר נקלטו החודש ✓</p>' : m.upcomingBmo.map(r => `
+          <div class="detail-row">
+            <div>
+              <div style="font-weight:700;">${esc(r.name)}</div>
+              <div class="tx-meta">יום ${esc(r.dayOfMonth || '—')} · ${esc(r.account || r.notes || '')}</div>
+            </div>
+            <strong>${fmt(r.expectedAmount)}</strong>
+          </div>
+        `).join('')}
+      `);
+    }
+
+    function openCategorySheet(m, catKey) {
+      const cat = m.catStats.find(c => c.name === catKey);
+      if (!cat) return;
+      const txs = m.monthTxs.filter(t => t.category === catKey);
+      openSheet(`${cat.emoji} ${cat.hebrewName || cat.name}`, `
+        <div class="split-banner">
+          <span>תקציב: ${fmt(cat.effectiveBudget)} · הוצאו: ${fmt(cat.spent)}</span>
+          <span class="${cat.rem < 0 ? 'text-crimson' : 'text-emerald'}">${cat.rem < 0 ? 'חריגה ' + fmt(Math.abs(cat.rem)) : 'נותרו ' + fmt(cat.rem)}</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;">
+          <button class="btn-secondary" id="btnCatMove">⇄ העבר תקציב</button>
+          <button class="amt-chip" id="btnCatEditBud" style="padding:11px;">⚙️ ערוך תקציב</button>
+        </div>
+        <div class="sec-title" style="font-size:13.5px; margin-bottom:8px;">תנועות (${txs.length})</div>
+        ${txs.length === 0 ? '<p class="text-muted" style="font-size:13px;">אין תנועות בקטגוריה זו החודש.</p>' : txs.map(t => `
+          <div class="detail-row" style="cursor:pointer;" data-ctx="${esc(t.id)}">
+            <div>
+              <div style="font-weight:700;">${esc(t.cleanMerchant || t.description)}</div>
+              <div class="tx-meta">${esc(t.date)}${t.note ? ' · ' + esc(t.note) : ''}</div>
+            </div>
+            <strong class="${t.amount >= 0 ? 'text-emerald' : 'text-crimson'}">${fmtDec(t.amount)}</strong>
+          </div>
+        `).join('')}
+      `, () => {
+        document.getElementById('btnCatMove').addEventListener('click', () => openMoveBudgetSheet(m, cat.rem < 0 ? null : cat.name, cat.rem < 0 ? cat.name : null));
+        document.getElementById('btnCatEditBud').addEventListener('click', () => openEditCategoryBudgetSheet(cat, m.monthKey));
+        document.querySelectorAll('[data-ctx]').forEach(el => el.addEventListener('click', () => openEditTxSheet(el.dataset.ctx, false)));
+      });
+    }
+
+    function openEditCategoryBudgetSheet(cat, monthKey) {
+      openSheet('⚙️ תקציב בסיס — ' + (cat.hebrewName || cat.name), `
+        <div class="field">
+          <label>תקציב חודשי קבוע ($)</label>
+          <input class="input ltr-num" type="number" id="edCatBud" value="${cat.baseBudget}" />
+        </div>
+        <label style="display:flex; align-items:center; gap:9px; font-size:13.5px; font-weight:700; margin-bottom:16px; cursor:pointer;">
+          <input type="checkbox" id="edCatRoll" ${cat.rollover ? 'checked' : ''} style="width:18px; height:18px;" />
+          <span>🔄 קטגוריה מתגלגלת (עודף חיובי עובר לחודש הבא מ-2027-01)</span>
+        </label>
+        <button class="btn-primary" id="btnSaveCatBud" style="width:100%;">שמור בגיליון</button>
+      `, () => {
+        document.getElementById('btnSaveCatBud').addEventListener('click', async () => {
+          const val = parseFloat(document.getElementById('edCatBud').value);
+          const roll = document.getElementById('edCatRoll').checked;
+          const btn = document.getElementById('btnSaveCatBud');
+          btn.disabled = true; btn.textContent = 'שומר...';
+          try {
+            const data = await callApi('updateCategoryBudget', [cat.name, val, monthKey, roll]);
+            saveCache(data);
+            closeSheet();
+            render();
+            showToast('התקציב עודכן ✓');
+          } catch (e) { showToast(e.message); btn.disabled = false; btn.textContent = 'שמור בגיליון'; }
+        });
+      });
+    }
+
+    // ---------- FEATURE #1: Edit + Split Transaction (Live Google Sheets) ----------
+    function openEditTxSheet(txId, startInSplit = false) {
+      const tx = (appData.transactions || []).find(t => t.id === txId);
+      if (!tx) return;
+      const cats = appData.categories || [];
+      const absAmt = Math.abs(Number(tx.amount || 0));
+      let isSplitMode = startInSplit;
+      let splitRows = [
+        { category: tx.category, amount: +(absAmt * 0.7).toFixed(2), note: tx.note || '' },
+        { category: (cats.find(c => c.name !== tx.category && c.group !== 'System') || cats[0]).name, amount: +(absAmt - +(absAmt * 0.7).toFixed(2)).toFixed(2), note: '' }
+      ];
+
+      function renderTxSheet() {
+        if (!isSplitMode) {
+          openSheet('עריכת תנועה', `
+            <div class="field"><label>בית עסק</label><input class="input" id="edMerch" value="${esc(tx.cleanMerchant || tx.description)}" /></div>
+            <div class="field">
+              <label>קטגוריה</label>
+              <select class="select" id="edCat">${cats.map(c => `<option value="${esc(c.name)}" ${c.name === tx.category ? 'selected' : ''}>${CAT_ICONS[c.name] || '📌'} ${esc(c.hebrewName || c.name)}</option>`).join('')}</select>
+            </div>
+            <div class="field"><label>הערה</label><input class="input" id="edNote" value="${esc(tx.note || '')}" /></div>
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; margin-bottom:14px;">
+              <input type="checkbox" id="edSaveRule" style="width:17px;height:17px;" />
+              <span>שמור כחוק קבוע לבית העסק הזה</span>
+            </label>
+            <button class="btn-secondary" id="btnStartSplit" style="width:100%; margin-bottom:9px;">✂️ פצל הוצאה זו (${fmtDec(absAmt)}) לכמה קטגוריות</button>
+            <button class="btn-primary" id="btnSaveTx" style="width:100%; margin-bottom:9px;">שמור שינויים</button>
+            <button class="btn-danger" id="btnDelTx" style="width:100%;">🗑️ מחק תנועה</button>
+          `, () => {
+            document.getElementById('btnStartSplit').addEventListener('click', () => { isSplitMode = true; renderTxSheet(); });
+            document.getElementById('btnSaveTx').addEventListener('click', async () => {
+              const btn = document.getElementById('btnSaveTx');
+              btn.disabled = true; btn.textContent = 'שומר...';
+              try {
+                const merch = document.getElementById('edMerch').value.trim();
+                const cat = document.getElementById('edCat').value;
+                const note = document.getElementById('edNote').value.trim();
+                const saveRule = document.getElementById('edSaveRule').checked;
+                const data = await callApi('updateTransactionCategory', [tx.id, cat, saveRule, merch, merch, tx.trip || '', note]);
+                saveCache(data);
+                closeSheet();
+                render();
+                showToast('התנועה עודכנה ✓');
+              } catch (e) { showToast(e.message); btn.disabled = false; btn.textContent = 'שמור שינויים'; }
+            });
+            document.getElementById('btnDelTx').addEventListener('click', async () => {
+              const btn = document.getElementById('btnDelTx');
+              btn.disabled = true; btn.textContent = 'מוחק...';
+              try {
+                const data = await callApi('deleteTransaction', [tx.id, true]);
+                saveCache(data);
+                closeSheet();
+                render();
+                showToast('התנועה נמחקה והיתרה עודכנה ✓');
+              } catch (e) { showToast(e.message); btn.disabled = false; btn.textContent = '🗑️ מחק תנועה'; }
+            });
+          });
+        } else {
+          const sum = splitRows.reduce((s, r) => s + (parseFloat(r.amount) || 0), 0);
+          const diff = +(absAmt - sum).toFixed(2);
+          const balanced = Math.abs(diff) <= 0.02;
+
+          openSheet('✂️ פיצול הוצאה · ' + (tx.cleanMerchant || tx.description), `
+            <div class="split-banner">
+              <span>סכום מקורי: <strong>${fmtDec(absAmt)}</strong></span>
+              <span class="${balanced ? 'text-emerald' : 'text-crimson'}" id="spRem">
+                ${balanced ? '✓ מאוזן ($0.00 נותר)' : (diff > 0 ? 'נותר לחלק: ' + fmtDec(diff) : 'חריגה: ' + fmtDec(Math.abs(diff)))}
+              </span>
+            </div>
+            ${splitRows.map((r, i) => `
+              <div class="split-row">
+                <div class="split-row-top">
+                  <select class="select sp-cat" data-i="${i}">
+                    ${cats.filter(c => c.group !== 'System').map(c => `<option value="${esc(c.name)}" ${c.name === r.category ? 'selected' : ''}>${CAT_ICONS[c.name] || '📌'} ${esc(c.hebrewName || c.name)}</option>`).join('')}
+                  </select>
+                  <input class="input ltr-num sp-amt" data-i="${i}" type="number" step="0.01" value="${r.amount}" />
+                  <button class="close-btn sp-del" data-i="${i}" ${splitRows.length <= 2 ? 'disabled style="opacity:0.35;"' : ''}>✕</button>
+                </div>
+                <input class="input sp-note" data-i="${i}" value="${esc(r.note || '')}" placeholder="הערה לחלק הזה (למשל: יומולדת של יעל)" style="padding:8px 11px; font-size:13px;" />
+              </div>
+            `).join('')}
+            <button class="btn-secondary" id="btnAddSpRow" style="width:100%; margin-bottom:10px;">+ הוסף חלק נוסף</button>
+            <div style="display:grid; grid-template-columns:1fr 2fr; gap:8px;">
+              <button class="amt-chip" id="btnBackEd" style="padding:12px;">חזרה</button>
+              <button class="btn-primary" id="btnDoSplit" ${!balanced ? 'disabled' : ''}>שמור פיצול בגיליון</button>
+            </div>
+          `, () => {
+            document.querySelectorAll('.sp-cat').forEach(el => el.addEventListener('change', e => { splitRows[+e.target.dataset.i].category = e.target.value; }));
+            document.querySelectorAll('.sp-note').forEach(el => el.addEventListener('input', e => { splitRows[+e.target.dataset.i].note = e.target.value; }));
+            document.querySelectorAll('.sp-amt').forEach(el => el.addEventListener('input', e => {
+              splitRows[+e.target.dataset.i].amount = parseFloat(e.target.value) || 0;
+              const s = splitRows.reduce((acc, r) => acc + (parseFloat(r.amount) || 0), 0);
+              const d = +(absAmt - s).toFixed(2);
+              const ok = Math.abs(d) <= 0.02;
+              const lbl = document.getElementById('spRem');
+              lbl.className = ok ? 'text-emerald' : 'text-crimson';
+              lbl.innerHTML = ok ? '✓ מאוזן ($0.00 נותר)' : (d > 0 ? 'נותר לחלק: ' + fmtDec(d) : 'חריגה: ' + fmtDec(Math.abs(d)));
+              document.getElementById('btnDoSplit').disabled = !ok;
+            }));
+            document.querySelectorAll('.sp-del').forEach(el => el.addEventListener('click', e => {
+              if (splitRows.length > 2) { splitRows.splice(+e.target.dataset.i, 1); renderTxSheet(); }
+            }));
+            document.getElementById('btnAddSpRow').addEventListener('click', () => {
+              const s = splitRows.reduce((acc, r) => acc + (parseFloat(r.amount) || 0), 0);
+              splitRows.push({ category: tx.category, amount: Math.max(0, +(absAmt - s).toFixed(2)), note: '' });
+              renderTxSheet();
+            });
+            document.getElementById('btnBackEd').addEventListener('click', () => { isSplitMode = false; renderTxSheet(); });
+            document.getElementById('btnDoSplit').addEventListener('click', async () => {
+              const btn = document.getElementById('btnDoSplit');
+              btn.disabled = true; btn.textContent = 'מפצל ושומר...';
+              try {
+                const payload = splitRows.map(r => ({ category: r.category, amount: Number(r.amount), note: r.note, cleanMerchant: tx.cleanMerchant || tx.description }));
+                const data = await callApi('splitTransaction', [tx.id, payload]);
+                saveCache(data);
+                closeSheet();
+                render();
+                showToast(`התנועה פוצלה ל-${payload.length} חלקים ✓`);
+              } catch (e) { showToast(e.message); btn.disabled = false; btn.textContent = 'שמור פיצול בגיליון'; }
+            });
+          });
+        }
+      }
+      renderTxSheet();
+    }
+
+    // ---------- FEATURE #2: Month-Only Budget Transfer (Live Google Sheets) ----------
+    function openMoveBudgetSheet(m, defFrom = null, defTo = null) {
+      const cats = m.catStats;
+      if (cats.length < 2) { showToast('אין מספיק קטגוריות להעברה'); return; }
+      const overCat = cats.find(c => c.rem < 0);
+      const surplusCat = cats.slice().sort((a, b) => b.rem - a.rem)[0];
+      let fromKey = defFrom || (surplusCat && surplusCat.name) || cats[0].name;
+      let toKey = defTo || (overCat && overCat.name !== fromKey ? overCat.name : cats.find(c => c.name !== fromKey).name);
+      let amount = overCat && overCat.name === toKey ? Math.ceil(Math.abs(overCat.rem)) : 50;
+
+      function renderMove() {
+        const fc = cats.find(c => c.name === fromKey) || cats[0];
+        const tc = cats.find(c => c.name === toKey) || cats[1];
+        const overAmt = tc.rem < 0 ? Math.ceil(Math.abs(tc.rem)) : 0;
+
+        openSheet(`⇄ העברת תקציב (${m.monthKey} בלבד)`, `
+          <div class="field">
+            <label>מקטגוריה (להוריד תקציב החודש)</label>
+            <select class="select" id="mvFrom">${cats.map(c => `<option value="${esc(c.name)}" ${c.name === fromKey ? 'selected' : ''}>${c.emoji} ${esc(c.hebrewName || c.name)} (${c.rem >= 0 ? 'פנוי $' + Math.round(c.rem) : 'חריגה -$' + Math.round(Math.abs(c.rem))})</option>`).join('')}</select>
+          </div>
+          <div class="field">
+            <label>לקטגוריה (להוסיף תקציב החודש)</label>
+            <select class="select" id="mvTo">${cats.map(c => `<option value="${esc(c.name)}" ${c.name === toKey ? 'selected' : ''}>${c.emoji} ${esc(c.hebrewName || c.name)} (${c.rem >= 0 ? 'פנוי $' + Math.round(c.rem) : 'חריגה -$' + Math.round(Math.abs(c.rem))})</option>`).join('')}</select>
+          </div>
+          <div class="field">
+            <label>סכום להעברה ($)</label>
+            <input class="input ltr-num" type="number" min="1" step="5" id="mvAmt" value="${amount}" />
+          </div>
+          <div class="chip-row">
+            ${overAmt > 0 ? `<button class="amt-chip smart" data-qa="${overAmt}">כסה חריגה ($${overAmt})</button>` : ''}
+            <button class="amt-chip" data-qa="50">+$50</button>
+            <button class="amt-chip" data-qa="100">+$100</button>
+            <button class="amt-chip" data-qa="150">+$150</button>
+          </div>
+          <div class="preview-box">
+            <div style="font-size:12px; font-weight:800; color:var(--text-muted);">תקציב לחודש ${esc(m.monthKey)} בלבד (חודש הבא נשאר ללא שינוי):</div>
+            <div class="detail-row" style="padding:3px 0;"><span>${fc.emoji} ${esc(fc.hebrewName || fc.name)}</span><span>${fmt(fc.effectiveBudget)} ← <strong>${fmt(Math.max(0, fc.effectiveBudget - amount))}</strong></span></div>
+            <div class="detail-row" style="padding:3px 0;"><span>${tc.emoji} ${esc(tc.hebrewName || tc.name)}</span><span>${fmt(tc.effectiveBudget)} ← <strong class="text-emerald">${fmt(tc.effectiveBudget + amount)}</strong></span></div>
+          </div>
+          <button class="btn-primary" id="btnDoMove" style="width:100%;" ${fromKey === toKey || amount <= 0 ? 'disabled' : ''}>אשר העברה בגיליון</button>
+        `, () => {
+          document.getElementById('mvFrom').addEventListener('change', e => { fromKey = e.target.value; renderMove(); });
+          document.getElementById('mvTo').addEventListener('change', e => { toKey = e.target.value; renderMove(); });
+          document.getElementById('mvAmt').addEventListener('input', e => {
+            amount = Math.max(0, parseInt(e.target.value, 10) || 0);
+            renderMove();
+            const inp = document.getElementById('mvAmt');
+            if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+          });
+          document.querySelectorAll('[data-qa]').forEach(b => b.addEventListener('click', () => { amount = +b.dataset.qa; renderMove(); }));
+          document.getElementById('btnDoMove').addEventListener('click', async () => {
+            const btn = document.getElementById('btnDoMove');
+            btn.disabled = true; btn.textContent = 'מעביר...';
+            try {
+              const data = await callApi('transferCategoryBudget', [m.monthKey, fromKey, toKey, amount]);
+              saveCache(data);
+              closeSheet();
+              render();
+              showToast(`הועברו $${amount} לחודש ${m.monthKey} ✓`);
+            } catch (e) { showToast(e.message); btn.disabled = false; btn.textContent = 'אשר העברה בגיליון'; }
+          });
+        });
+      }
+      renderMove();
+    }
+
+    function openAddTxSheet() {
+      const cats = (appData.categories || []).filter(c => c.group !== 'System');
+      const today = (appData && appData.today) || new Date().toISOString().slice(0, 10);
+      openSheet('+ הוצאה / הכנסה חדשה', `
+        <div class="field"><label>בית עסק</label><input class="input" id="nMerch" placeholder="למשל: Costco, IGA..." /></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+          <div class="field"><label>סכום ($)</label><input class="input ltr-num" type="number" step="0.01" id="nAmt" placeholder="0.00" /></div>
+          <div class="field"><label>תאריך</label><input class="input ltr-num" type="date" id="nDate" value="${esc(today)}" /></div>
+        </div>
+        <div class="field">
+          <label>חשבון</label>
+          <select class="select" id="nAcc">
+            <option value="TD Visa">TD Visa</option>
+            <option value="BMO Chequing">BMO Chequing</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>קטגוריה</label>
+          <select class="select" id="nCat">${cats.map(c => `<option value="${esc(c.name)}">${CAT_ICONS[c.name] || '📌'} ${esc(c.hebrewName || c.name)}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>הערה</label><input class="input" id="nNote" placeholder="אופציונלי" /></div>
+        <button class="btn-primary" id="btnAddManual" style="width:100%;">שמור תנועה בגיליון</button>
+      `, () => {
+        document.getElementById('btnAddManual').addEventListener('click', async () => {
+          const merchant = document.getElementById('nMerch').value.trim();
+          const amt = parseFloat(document.getElementById('nAmt').value);
+          if (!merchant || !amt || amt <= 0) { showToast('נא למלא בית עסק וסכום'); return; }
+          const btn = document.getElementById('btnAddManual');
+          btn.disabled = true; btn.textContent = 'שומר...';
+          try {
+            const data = await callApi('addManualTransaction', [{
+              merchant,
+              amount: amt,
+              direction: 'Expense',
+              date: document.getElementById('nDate').value,
+              account: document.getElementById('nAcc').value,
+              category: document.getElementById('nCat').value,
+              note: document.getElementById('nNote').value.trim(),
+              adjustBalance: true
+            }]);
+            saveCache(data);
+            closeSheet();
+            render();
+            showToast('התנועה נוספה ✓');
+          } catch (e) { showToast(e.message); btn.disabled = false; btn.textContent = 'שמור תנועה בגיליון'; }
+        });
+      });
+    }
+
+    function openNewTripSheet() {
+      openSheet('+ מעטפת חופשה חדשה', `
+        <div class="field"><label>שם החופשה</label><input class="input" id="trName" placeholder="למשל: פסח 2027" /></div>
+        <div class="field"><label>תקציב ($)</label><input class="input ltr-num" type="number" id="trBud" placeholder="3000" /></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+          <div class="field"><label>התחלה</label><input class="input ltr-num" type="date" id="trStart" /></div>
+          <div class="field"><label>סיום</label><input class="input ltr-num" type="date" id="trEnd" /></div>
+        </div>
+        <button class="btn-primary" id="btnSaveTrip" style="width:100%;">צור חופשה</button>
+      `, () => {
+        document.getElementById('btnSaveTrip').addEventListener('click', async () => {
+          const name = document.getElementById('trName').value.trim();
+          const bud = parseFloat(document.getElementById('trBud').value) || 0;
+          if (!name) { showToast('נא להזין שם לחופשה'); return; }
+          const btn = document.getElementById('btnSaveTrip');
+          btn.disabled = true; btn.textContent = 'יוצר...';
+          try {
+            const data = await callApi('createTrip', [name, document.getElementById('trStart').value, document.getElementById('trEnd').value, bud, '']);
+            saveCache(data);
+            closeSheet();
+            render();
+            showToast('החופשה נוצרה ✓');
+          } catch (e) { showToast(e.message); btn.disabled = false; btn.textContent = 'צור חופשה'; }
+        });
+      });
+    }
+
+    function openCsvSheet() {
+      openSheet('📥 ייבוא והעשרת CSV מהבנק', `
+        <div class="field">
+          <label>בחר קובץ CSV (מ-BMO או TD)</label>
+          <input class="input" type="file" id="csvFile" accept=".csv,text/csv" />
+        </div>
+        <div class="field">
+          <label>חשבון יעד</label>
+          <select class="select" id="csvHint"><option value="AUTO">זיהוי אוטומטי</option><option value="BMO">BMO Chequing</option><option value="TD">TD Visa</option></select>
+        </div>
+        <div id="csvPreviewArea"></div>
+        <button class="btn-primary" id="btnCsvPreview" style="width:100%;">בדוק קובץ לפני ייבוא</button>
+      `, () => {
+        let csvRaw = '';
+        document.getElementById('csvFile').addEventListener('change', e => {
+          const f = e.target.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = ev => { csvRaw = String(ev.target.result || ''); };
+          reader.readAsText(f);
+        });
+        document.getElementById('btnCsvPreview').addEventListener('click', async () => {
+          if (!csvRaw) { showToast('בחר קובץ CSV קודם'); return; }
+          const area = document.getElementById('csvPreviewArea');
+          area.innerHTML = '<p class="text-muted">מנתח CSV...</p>';
+          try {
+            const hint = document.getElementById('csvHint').value;
+            const prev = await callApi('previewCsvImport', [csvRaw, hint]);
+            area.innerHTML = `
+              <div class="preview-box">
+                <div>חדשות לייבוא: <strong>${prev.newCount || 0}</strong></div>
+                <div>שורות BMO להעשרה: <strong>${prev.enrichCount || 0}</strong></div>
+                <div>כפילויות שידלגו: <strong>${prev.duplicateCount || 0}</strong></div>
+                <button class="btn-primary" id="btnCommitCsv" style="width:100%; margin-top:8px;">בצע ייבוא עכשיו</button>
+              </div>`;
+            document.getElementById('btnCommitCsv').addEventListener('click', async () => {
+              const data = await callApi('commitCsvImport', [csvRaw, hint]);
+              saveCache(data);
+              closeSheet();
+              render();
+              showToast('ייבוא CSV הושלם ✓');
+            });
+          } catch (e) { area.innerHTML = '<p class="text-crimson">' + esc(e.message) + '</p>'; }
+        });
+      });
+    }
+
+    function openShareSheet() {
+      const base = window.location.origin + window.location.pathname;
+      const buildLink = (wifeName) => {
+        const payload = JSON.stringify({ url: cfg.url, token: cfg.token, name: wifeName });
+        const b64 = btoa(unescape(encodeURIComponent(payload)));
+        return base + '#setup=' + encodeURIComponent(b64);
+      };
+      openSheet('🔗 גישה לאשתי והגדרות חיבור', `
+        <div class="field">
+          <label>שם לתצוגה בקישור לאשתי (אופציונלי)</label>
+          <input class="input" id="wifeNameInp" placeholder="השם שלה (יופיע בברכה אצלה)" />
+        </div>
+        <button class="btn-primary" id="btnCopyMagic" style="width:100%; margin-bottom:14px;">📋 העתק קישור כניסה חד-פעמי לוואטסאפ</button>
+        <p class="text-muted" style="font-size:12px; line-height:1.5; margin:0 0 14px;">
+          ברגע שהיא לוחצת על הקישור מהטלפון שלה, ה-Token נשמר אצלה אוטומטית ונמחק מהכתובת. אחר כך היא לוחצת "הוסף למסך הבית" וזהו.
+        </p>
+        <button class="btn-danger" id="btnResetCfg" style="width:100%;">התנתק / החלף Token במכשיר זה</button>
+      `, () => {
+        document.getElementById('btnCopyMagic').addEventListener('click', async () => {
+          const link = buildLink(document.getElementById('wifeNameInp').value.trim());
+          try { await navigator.clipboard.writeText(link); } catch (e) {
+            const ta = document.createElement('textarea');
+            ta.value = link; document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch (e2) {}
+            ta.remove();
+          }
+          showToast('קישור הכניסה הועתק — שלח לה בוואטסאפ ✓');
+        });
+        document.getElementById('btnResetCfg').addEventListener('click', () => {
+          try { localStorage.removeItem(LS_CFG); localStorage.removeItem(LS_CACHE); } catch (e) {}
+          cfg = null; appData = null;
+          closeSheet();
+          render();
+        });
+      });
+    }
+
+    // ---------- Global Bindings & Boot ----------
+    document.getElementById('btnTheme').addEventListener('click', () => {
+      ui.theme = ui.theme === 'light' ? 'dark' : 'light';
+      applyTheme();
+      render();
+    });
+    document.getElementById('btnAiTop').addEventListener('click', () => { ui.tab = 'insights'; render(); });
+    document.getElementById('btnMoveTop').addEventListener('click', () => {
+      if (appData) openMoveBudgetSheet(computeMonthMetrics(ui.selectedMonth));
+    });
+    document.getElementById('btnShareTop').addEventListener('click', openShareSheet);
+    document.getElementById('btnSync').addEventListener('click', () => refreshData(false));
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => { ui.tab = btn.dataset.tab; render(); });
+    });
+    document.getElementById('sheetClose').addEventListener('click', closeSheet);
+    document.getElementById('sheetBackdrop').addEventListener('click', e => { if (e.target === e.currentTarget) closeSheet(); });
+
+    if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    applyTheme();
+    render();
+    if (cfg && cfg.url && cfg.token) refreshData(true);
+  </script>
+</body>
+</html>
