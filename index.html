@@ -871,6 +871,7 @@
       txFilter: 'all',
       txSearch: '',
       syncing: false,
+      lastFetchedAt: '',
       aiCache: {}
     };
     let activeChart = null;
@@ -933,6 +934,7 @@
       setSyncSpin(true);
       try {
         const data = await callApi('getDashboardData', []);
+        ui.lastFetchedAt = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
         saveCache(data);
         if (!ui.selectedMonth) ui.selectedMonth = (data.today || '').slice(0, 7);
         render();
@@ -998,8 +1000,13 @@
 
     function isNeedsReview(t) {
       const tb = String(t.taggedBy || '').trim();
-      if (/^(manual|rule|recurring|split|ai|transfer|csv)$/i.test(tb)) return false;
-      return /NeedsReview/i.test(tb) || (/⚠️|דורש שיוך/i.test(t.cleanMerchant || '') && !tb);
+      const cat = String(t.category || '').trim();
+      const note = String(t.note || '').trim();
+      const merch = String(t.cleanMerchant || '').trim();
+      if (/^(manual|rule|recurring|split|transfer|csv|push-auto)/i.test(tb) || /^ai/i.test(tb)) return false;
+      if (note) return false;
+      if (cat && cat !== 'Other' && !(cat === 'Income' && /דורש שיוך/.test(merch))) return false;
+      return /NeedsReview/i.test(tb) || /דורש שיוך/i.test(merch);
     }
 
     function displayMerchant(t) {
@@ -1252,7 +1259,7 @@
               <button class="month-arrow" id="nextMonth" aria-label="חודש הבא">›</button>
               ${!isCurMonth ? `<button class="today-chip" id="goToday">החודש</button>` : ''}
             </div>
-            <span class="sync-meta">${ui.syncing ? 'מסנכרן...' : (appData.lastSync && appData.lastSync.time ? 'עודכן ' + esc(appData.lastSync.time.slice(11, 16)) : 'מחובר')}</span>
+            <span class="sync-meta">${ui.syncing ? 'מסנכרן...' : (ui.lastFetchedAt ? 'עודכן ' + esc(ui.lastFetchedAt) : 'מחובר')}</span>
           </div>
         </div>
 
