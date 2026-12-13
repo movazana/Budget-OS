@@ -932,19 +932,21 @@
       if (!cfg || !cfg.url || !cfg.token) { render(); return; }
       ui.syncing = true;
       setSyncSpin(true);
+      render();
       try {
         const data = await callApi('getDashboardData', []);
         ui.lastFetchedAt = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
         saveCache(data);
         if (!ui.selectedMonth) ui.selectedMonth = (data.today || '').slice(0, 7);
+        ui.syncing = false;
+        setSyncSpin(false);
         render();
         if (!silent) showToast('הנתונים עודכנו ✓');
       } catch (err) {
-        showToast(err.message || 'שגיאה בסנכרון');
-        render();
-      } finally {
         ui.syncing = false;
         setSyncSpin(false);
+        render();
+        showToast(err.message || 'שגיאה בסנכרון');
       }
     }
 
@@ -2110,8 +2112,11 @@
     document.getElementById('sheetClose').addEventListener('click', closeSheet);
     document.getElementById('sheetBackdrop').addEventListener('click', e => { if (e.target === e.currentTarget) closeSheet(); });
 
+    if ('caches' in window) {
+      caches.keys().then(keys => keys.forEach(k => { if (k.includes('budget-os-shell-v1')) caches.delete(k); })).catch(() => {});
+    }
     if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(() => {});
     }
 
     applyTheme();
