@@ -872,6 +872,7 @@
       txSearch: '',
       syncing: false,
       lastFetchedAt: '',
+      lastSyncMs: 0,
       aiCache: {}
     };
     let activeChart = null;
@@ -930,11 +931,14 @@
 
     async function refreshData(silent = false) {
       if (!cfg || !cfg.url || !cfg.token) { render(); return; }
+      if (ui.syncing) return;
+      if (silent && ui.lastSyncMs && (Date.now() - ui.lastSyncMs < 15000)) return;
       ui.syncing = true;
       setSyncSpin(true);
       render();
       try {
         const data = await callApi('getDashboardData', []);
+        ui.lastSyncMs = Date.now();
         ui.lastFetchedAt = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
         saveCache(data);
         if (!ui.selectedMonth) ui.selectedMonth = (data.today || '').slice(0, 7);
@@ -2118,6 +2122,17 @@
     if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
       navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(() => {});
     }
+
+    function triggerResumeSync() {
+      if (document.visibilityState === 'visible' && cfg && cfg.url && cfg.token) {
+        refreshData(true);
+      }
+    }
+    document.addEventListener('visibilitychange', triggerResumeSync);
+    window.addEventListener('focus', triggerResumeSync);
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted && cfg && cfg.url && cfg.token) refreshData(true);
+    });
 
     applyTheme();
     render();
