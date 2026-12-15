@@ -1132,15 +1132,33 @@
       const bmo = accs.find(a => /bmo|chequing/i.test(a.institution + ' ' + a.name)) || { name: 'BMO Chequing', balance: 0, balanceDate: '' };
       const td = accs.find(a => /td|visa/i.test(a.institution + ' ' + a.name)) || { name: 'TD Visa', balance: 0, balanceDate: '' };
 
-      // Upcoming BMO recurring bills not yet matched this month
+      // Upcoming recurring bills not yet matched this month (strict 1-to-1 + amount tolerance match)
       const recurring = appData.recurring || [];
       const upcomingBmo = [];
+      const usedRecTxIds = new Set();
+      const expenseTxs = monthTxs.filter(t => Number(t.amount || 0) < 0);
       recurring.forEach(r => {
+        const expAmt = Number(r.expectedAmount || 0);
+        if (expAmt <= 0) return;
         const isBmo = /bmo|chequing/i.test(String(r.account || r.notes || ''));
-        const kw = String(r.keyword || r.name || '').toUpperCase();
-        const matched = monthTxs.some(t => (t.description + ' ' + t.cleanMerchant).toUpperCase().includes(kw));
-        if (!matched && Number(r.expectedAmount || 0) > 0) {
-          upcomingBmo.push({ ...r, isBmo, matched });
+        const kw = String(r.keyword || r.name || '').trim().toUpperCase();
+        const recNameUpper = String(r.name || '').trim().toUpperCase();
+        const tol = Math.max(25, expAmt * 0.15);
+
+        // Pass 1: exact cleanMerchant === rec.name OR (keyword match + amount within tolerance)
+        let matchedTx = expenseTxs.find(t => {
+          if (usedRecTxIds.has(t.id)) return false;
+          const cleanU = String(t.cleanMerchant || '').trim().toUpperCase();
+          const hay = (String(t.description || '') + ' ' + cleanU).toUpperCase();
+          const txAbs = Math.abs(Number(t.amount || 0));
+          if (recNameUpper && cleanU === recNameUpper) return true;
+          return kw && hay.includes(kw) && Math.abs(txAbs - expAmt) <= tol;
+        });
+
+        if (matchedTx) {
+          usedRecTxIds.add(matchedTx.id);
+        } else {
+          upcomingBmo.push({ ...r, isBmo, matched: false });
         }
       });
       const upcomingBmoSum = upcomingBmo.filter(r => r.isBmo).reduce((s, r) => s + Number(r.expectedAmount || 0), 0);
