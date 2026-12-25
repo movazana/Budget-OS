@@ -518,6 +518,52 @@
     .cat-rem { font-size: 14px; font-weight: 800; }
     .cat-spent-lbl { font-size: 11.5px; color: var(--text-muted); }
 
+    .seg-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 10px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    .merch-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+    .merch-head {
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .merch-children {
+      border-top: 1px solid var(--border);
+      background: var(--surface-soft);
+      padding: 6px 12px;
+    }
     .filter-pills { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; }
     .filter-pill {
       padding: 7px 13px;
@@ -821,7 +867,7 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
         </svg>
-        <span>חופשות</span>
+        <span>אירועים</span>
       </button>
       <button class="nav-item" data-tab="insights">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -870,6 +916,8 @@
       selectedMonth: '',
       txFilter: 'all',
       txSearch: '',
+      txViewMode: 'chrono',
+      expandedMerchant: null,
       syncing: false,
       lastFetchedAt: '',
       lastSyncMs: 0,
@@ -888,6 +936,7 @@
       try { return JSON.parse(localStorage.getItem(LS_CACHE) || 'null'); } catch (e) { return null; }
     }
     function saveCache(data) {
+      if (!data || !Array.isArray(data.transactions) || !Array.isArray(data.categories)) return;
       appData = data;
       try { localStorage.setItem(LS_CACHE, JSON.stringify(data)); } catch (e) {}
     }
@@ -996,10 +1045,20 @@
       return part + who;
     }
 
+    function addMonthsYm(ym, delta) {
+      const parts = String(ym || '2026-12').split('-');
+      const y = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10) - 1 + delta;
+      const d = new Date(y, m, 1);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    }
+
     function getAvailableMonths() {
       if (!appData) return [];
       const set = new Set();
-      if (appData.today) set.add(appData.today.slice(0, 7));
+      const curYm = (appData.today || new Date().toISOString().slice(0, 10)).slice(0, 7);
+      set.add(curYm);
+      set.add(addMonthsYm(curYm, 1)); // Allow planning 1 month ahead
       (appData.transactions || []).forEach(t => { if (t.month) set.add(t.month); });
       return Array.from(set).sort().reverse();
     }
@@ -1213,8 +1272,9 @@
       }
 
       const months = getAvailableMonths();
+      const curYm = (appData.today || new Date().toISOString().slice(0, 10)).slice(0, 7);
       if (!ui.selectedMonth || !months.includes(ui.selectedMonth)) {
-        ui.selectedMonth = months[0] || (appData.today || '2026-12').slice(0, 7);
+        ui.selectedMonth = months.includes(curYm) ? curYm : (months[0] || curYm);
       }
 
       const m = computeMonthMetrics(ui.selectedMonth);
@@ -1267,8 +1327,10 @@
       const mIdx = months.indexOf(m.monthKey);
       const pctSpent = m.discBudget > 0 ? Math.min(100, Math.round((m.discSpent / m.discBudget) * 100)) : 0;
       const fixedPct = m.fixedBudget > 0 ? Math.min(100, Math.round((m.fixedSpent / m.fixedBudget) * 100)) : 0;
-      const isCurMonth = m.monthKey === (appData.today || '').slice(0, 7);
-      const dayOfMonth = isCurMonth ? parseInt((appData.today || '2026-12-15').slice(8, 10), 10) : 30;
+      const curYm = (appData.today || '').slice(0, 7);
+      const isCurMonth = m.monthKey === curYm;
+      const isFutureMonth = curYm && m.monthKey > curYm;
+      const dayOfMonth = isFutureMonth ? 0 : (isCurMonth ? parseInt((appData.today || '2026-12-15').slice(8, 10), 10) : 30);
       const expectedPct = Math.min(100, Math.round((dayOfMonth / 30) * 100));
       const paceCls = m.discRem < 0 ? 'over' : (pctSpent > expectedPct + 12 ? 'warn' : '');
       const paceText = m.discRem < 0 ? 'חריגה' : (paceCls === 'warn' ? 'קצב מהיר' : 'קצב תקין');
@@ -1290,7 +1352,7 @@
         <section class="card">
           <div class="hero-top">
             <div>
-              <div class="hero-kicker"><span class="kicker-dot"></span><span>תקציב שוטף · יום ${dayOfMonth}</span></div>
+              <div class="hero-kicker"><span class="kicker-dot" style="${isFutureMonth ? 'background:var(--cobalt);' : ''}"></span><span>${isFutureMonth ? 'תכנון חודש הבא · תקציב מתוכנן' : 'תקציב שוטף · יום ' + dayOfMonth}</span></div>
               <div class="hero-headline ${m.discRem < 0 ? 'text-crimson' : ''}">${m.discRem < 0 ? 'חריגה ' + fmt(Math.abs(m.discRem)) : 'נותרו ' + fmt(m.discRem)}</div>
               <div class="hero-sub">הוצאו ${fmt(m.discSpent)} מתוך ${fmt(m.discBudget)}</div>
             </div>
@@ -1360,10 +1422,21 @@
           <span class="status-chip chip-ochre">טפל ›</span>
         </section>` : ''}
 
+        ${isFutureMonth ? `
+        <section class="card" style="border-color:var(--cobalt-border); background:linear-gradient(135deg, var(--surface) 60%, var(--cobalt-soft) 100%);">
+          <div class="sec-head" style="margin:0 0 6px;">
+            <span class="sec-title">🗓️ תכנון תקציב ל-${esc(m.monthKey)}</span>
+            <span class="status-chip chip-cobalt">חודש עתידי</span>
+          </div>
+          <p class="text-muted" style="font-size:12.5px; line-height:1.5; margin:0 0 12px;">
+            הסכומים כרגע מבוססים על תקציב הבסיס הנוכחי שלך. אפשר ללחוץ על כל קטגוריה למטה לעריכה, או לקבל הצעה לפי ממוצע 90 הימים האחרונים:
+          </p>
+          <button class="btn-secondary" id="btnProposalFuture" style="width:100%;">✨ הצע תקציב לפי 90 יום אחרונים</button>
+        </section>` : `
         <section class="quick-actions">
           <button class="btn-secondary" id="btnMoveQuick"><span>⇄</span><span>העבר תקציב</span></button>
           <button class="btn-primary" id="btnAddQuick"><span>+</span><span>הוצאה חדשה</span></button>
-        </section>
+        </section>`}
 
         <div class="sec-head">
           <span class="sec-title">קטגוריות שוטפות</span>
@@ -1410,15 +1483,19 @@
         if (mIdx > 0) { ui.selectedMonth = months[mIdx - 1]; render(); }
       });
       const goToday = document.getElementById('goToday');
-      if (goToday) goToday.addEventListener('click', () => { ui.selectedMonth = months[0]; render(); });
+      if (goToday) goToday.addEventListener('click', () => { ui.selectedMonth = curYm; render(); });
 
       document.getElementById('openBmoSheet').addEventListener('click', () => openLiquiditySheet(m));
       document.getElementById('openLiquiditySheet').addEventListener('click', () => openLiquiditySheet(m));
       document.getElementById('openTdSheet').addEventListener('click', () => openTdSheet(m));
       document.getElementById('openFixedSheet').addEventListener('click', () => openFixedSheet(m));
       document.getElementById('openCashflowTab').addEventListener('click', () => { ui.tab = 'cashflow'; render(); });
-      document.getElementById('btnMoveQuick').addEventListener('click', () => openMoveBudgetSheet(m));
-      document.getElementById('btnAddQuick').addEventListener('click', openAddTxSheet);
+      const mvBtn = document.getElementById('btnMoveQuick');
+      if (mvBtn) mvBtn.addEventListener('click', () => openMoveBudgetSheet(m));
+      const addBtn = document.getElementById('btnAddQuick');
+      if (addBtn) addBtn.addEventListener('click', openAddTxSheet);
+      const propBtn = document.getElementById('btnProposalFuture');
+      if (propBtn) propBtn.addEventListener('click', () => openBudgetProposalSheet(m.monthKey));
       document.getElementById('btnSeeAllTx').addEventListener('click', () => { ui.tab = 'transactions'; render(); });
       const strip = document.getElementById('openReviewStrip');
       if (strip) strip.addEventListener('click', () => { ui.tab = 'transactions'; ui.txFilter = 'review'; render(); });
@@ -1435,9 +1512,72 @@
         if (ui.txFilter === 'review' && !isRev) return false;
         if (ui.txFilter === 'split' && !isSp) return false;
         if (ui.txFilter === 'income' && t.amount <= 0) return false;
-        if (q && !(t.cleanMerchant + ' ' + t.description + ' ' + catDisplayName(t.category) + ' ' + t.note).toLowerCase().includes(q)) return false;
+        if (q && !(displayMerchant(t) + ' ' + t.description + ' ' + catDisplayName(t.category) + ' ' + t.note).toLowerCase().includes(q)) return false;
         return true;
       });
+
+      let bodyHtml = '';
+      if (list.length === 0) {
+        bodyHtml = '<div class="card text-muted" style="text-align:center;">אין תנועות תואמות</div>';
+      } else if (ui.txViewMode === 'merchant') {
+        const groupsMap = {};
+        list.forEach(t => {
+          const key = displayMerchant(t) || 'ללא שם';
+          if (!groupsMap[key]) groupsMap[key] = { name: key, txs: [], total: 0, cat: t.category };
+          groupsMap[key].txs.push(t);
+          groupsMap[key].total += Number(t.amount || 0);
+        });
+        const groups = Object.values(groupsMap).sort((a, b) => Math.abs(b.total) - Math.abs(a.total));
+        bodyHtml = groups.map(g => {
+          const open = ui.expandedMerchant === g.name;
+          return `
+            <div class="merch-group">
+              <div class="merch-head" data-mname="${esc(g.name)}">
+                <div class="tx-left">
+                  <div class="cat-emoji" style="width:38px;height:38px;font-size:17px;">${CAT_ICONS[g.cat] || '🏪'}</div>
+                  <div>
+                    <div class="tx-title"><span>${esc(g.name)}</span></div>
+                    <div class="tx-meta">${g.txs.length} תנועות · ${esc(catDisplayName(g.cat))} ${open ? '▴' : '▾'}</div>
+                  </div>
+                </div>
+                <div class="tx-amount ${g.total >= 0 ? 'text-emerald' : 'text-crimson'}">${fmtDec(g.total)}</div>
+              </div>
+              ${open ? `
+                <div class="merch-children">
+                  ${g.txs.map(t => `
+                    <div class="detail-row" style="cursor:pointer; padding:8px 2px;" data-tx-id="${esc(t.id)}">
+                      <div>
+                        <div style="font-weight:700; font-size:13px;"><span class="ltr-num">${esc(t.date)}</span> · ${esc(catDisplayName(t.category))}</div>
+                        <div class="tx-meta">${esc(t.account)}${t.note ? ' · ' + esc(t.note) : ''}</div>
+                      </div>
+                      <strong class="${t.amount >= 0 ? 'text-emerald' : 'text-crimson'}">${fmtDec(t.amount)}</strong>
+                    </div>
+                  `).join('')}
+                </div>` : ''}
+            </div>
+          `;
+        }).join('');
+      } else {
+        bodyHtml = list.map(t => {
+          const isSp = t.taggedBy === 'Split' || /__S\d+$/.test(t.id);
+          return `
+            <div class="tx-item" data-tx-id="${esc(t.id)}">
+              <div class="tx-left">
+                <div class="cat-emoji" style="width:38px;height:38px;font-size:17px;">${CAT_ICONS[t.category] || '📌'}</div>
+                <div>
+                  <div class="tx-title">
+                    <span>${esc(displayMerchant(t))}</span>
+                    ${isSp ? '<span class="rollover-tag">✂️ מפוצל</span>' : ''}
+                    ${t.trip ? '<span class="rollover-tag">✈️ ' + esc(t.trip) + '</span>' : ''}
+                  </div>
+                  <div class="tx-meta">${esc(catDisplayName(t.category))} · ${esc(t.account)} · <span class="ltr-num">${esc(t.date)}</span>${t.note ? ' · ' + esc(t.note) : ''}</div>
+                </div>
+              </div>
+              <div class="tx-amount ${t.amount >= 0 ? 'text-emerald' : 'text-crimson'}">${fmtDec(t.amount)}</div>
+            </div>
+          `;
+        }).join('');
+      }
 
       main.innerHTML = `
         <div class="sec-head" style="margin-top:0;">
@@ -1447,6 +1587,11 @@
 
         <input type="search" class="search-input" id="txSearch" placeholder="חפש בית עסק, קטגוריה או הערה..." value="${esc(ui.txSearch)}" />
 
+        <div class="seg-toggle">
+          <button class="seg-btn ${ui.txViewMode === 'chrono' ? 'active' : ''}" data-vm="chrono">📅 כרונולוגי</button>
+          <button class="seg-btn ${ui.txViewMode === 'merchant' ? 'active' : ''}" data-vm="merchant">🏪 לפי בית עסק</button>
+        </div>
+
         <div class="filter-pills">
           <button class="filter-pill ${ui.txFilter === 'all' ? 'active' : ''}" data-f="all">הכל (${m.monthTxs.length})</button>
           <button class="filter-pill ${ui.txFilter === 'review' ? 'active' : ''}" data-f="review">דורש שיוך ⚠️ (${m.reviewTxs.length})</button>
@@ -1454,26 +1599,7 @@
           <button class="filter-pill ${ui.txFilter === 'income' ? 'active' : ''}" data-f="income">הכנסות</button>
         </div>
 
-        <div class="cat-list">
-          ${list.length === 0 ? '<div class="card text-muted" style="text-align:center;">אין תנועות תואמות</div>' : list.map(t => {
-            const isSp = t.taggedBy === 'Split' || /__S\d+$/.test(t.id);
-            return `
-              <div class="tx-item" data-tx-id="${esc(t.id)}">
-                <div class="tx-left">
-                  <div class="cat-emoji" style="width:38px;height:38px;font-size:17px;">${CAT_ICONS[t.category] || '📌'}</div>
-                  <div>
-                    <div class="tx-title">
-                      <span>${esc(displayMerchant(t))}</span>
-                      ${isSp ? '<span class="rollover-tag">✂️ מפוצל</span>' : ''}
-                    </div>
-                    <div class="tx-meta">${esc(catDisplayName(t.category))} · ${esc(t.account)} · <span class="ltr-num">${esc(t.date)}</span>${t.note ? ' · ' + esc(t.note) : ''}</div>
-                  </div>
-                </div>
-                <div class="tx-amount ${t.amount >= 0 ? 'text-emerald' : 'text-crimson'}">${fmtDec(t.amount)}</div>
-              </div>
-            `;
-          }).join('')}
-        </div>
+        <div class="cat-list">${bodyHtml}</div>
       `;
 
       document.getElementById('btnAddTxTop').addEventListener('click', openAddTxSheet);
@@ -1483,34 +1609,68 @@
         const inp = document.getElementById('txSearch');
         if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
       });
+      main.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => {
+        ui.txViewMode = b.dataset.vm;
+        ui.expandedMerchant = null;
+        render();
+      }));
       main.querySelectorAll('.filter-pill').forEach(b => b.addEventListener('click', () => { ui.txFilter = b.dataset.f; render(); }));
-      main.querySelectorAll('.tx-item').forEach(el => el.addEventListener('click', () => openEditTxSheet(el.dataset.txId, false)));
+      main.querySelectorAll('.merch-head').forEach(el => el.addEventListener('click', () => {
+        const mn = el.dataset.mname;
+        ui.expandedMerchant = ui.expandedMerchant === mn ? null : mn;
+        render();
+      }));
+      main.querySelectorAll('[data-tx-id]').forEach(el => el.addEventListener('click', () => openEditTxSheet(el.dataset.txId, false)));
     }
 
     function renderCashflow(main, m) {
+      const curYm = (appData.today || '2026-12').slice(0, 7);
+      const pastMonths = getAvailableMonths().filter(ym => ym <= curYm);
+      const historyRows = pastMonths.map(ym => {
+        const mm = computeMonthMetrics(ym);
+        return { ym, income: mm.incomeTotal, spent: mm.totalSpent, net: mm.netCashflow, pct: mm.savingsPct };
+      });
+      const avgInc = historyRows.length ? historyRows.reduce((s, r) => s + r.income, 0) / historyRows.length : 0;
+      const avgSp = historyRows.length ? historyRows.reduce((s, r) => s + r.spent, 0) / historyRows.length : 0;
+      const avgNet = avgInc - avgSp;
+
       main.innerHTML = `
-        <h1 class="greeting-title" style="font-size:22px;">מאזן ותזרים (${esc(m.monthKey)})</h1>
+        <h1 class="greeting-title" style="font-size:22px;">מאזן ותזרים</h1>
 
         <div class="card">
-          <div class="detail-row"><span>הכנסות החודש</span><strong class="text-emerald">${fmt(m.incomeTotal, true)}</strong></div>
-          <div class="detail-row"><span>הוצאות שוטפות</span><strong>${fmt(-m.discSpent)}</strong></div>
-          <div class="detail-row"><span>קבועות חובה</span><strong>${fmt(-m.fixedSpent)}</strong></div>
-          <div class="detail-row"><strong>תזרים נטו</strong><strong class="${m.netCashflow >= 0 ? 'text-emerald' : 'text-crimson'}">${fmt(m.netCashflow, true)} (${m.savingsPct}%)</strong></div>
+          <div class="sec-head" style="margin:0 0 8px;">
+            <span class="sec-title">מאזן חודשים (${historyRows.length} חודשים)</span>
+            <span class="status-chip ${avgNet >= 0 ? 'chip-emerald' : 'chip-crimson'}">ממוצע ${fmt(avgNet, true)}</span>
+          </div>
+          ${historyRows.map(r => `
+            <div class="detail-row" style="cursor:pointer; ${r.ym === m.monthKey ? 'background:var(--surface-soft); margin:0 -10px; padding:10px; border-radius:12px;' : ''}" data-jump-ym="${esc(r.ym)}">
+              <div>
+                <div style="font-weight:800; font-size:14px;" class="ltr-num">${esc(r.ym)} ${r.ym === curYm ? '<span style="font-size:11px; color:var(--terra);">(נוכחי)</span>' : ''}</div>
+                <div class="tx-meta">הכנסות ${fmt(r.income)} · הוצאות ${fmt(r.spent)}</div>
+              </div>
+              <div style="text-align:left;">
+                <div style="font-weight:900; font-size:14.5px;" class="${r.net >= 0 ? 'text-emerald' : 'text-crimson'}">${fmt(r.net, true)}</div>
+                <div class="tx-meta ltr-num">${r.pct}% חיסכון</div>
+              </div>
+            </div>
+          `).join('')}
         </div>
 
         <div class="card">
-          <div class="sec-title" style="margin-bottom:10px;">חלוקת הוצאות שוטפות</div>
-          <div style="position:relative; height:240px;"><canvas id="catChart"></canvas></div>
+          <div class="sec-title" style="margin-bottom:10px;">הכנסות מול הוצאות (6 חודשים אחרונים)</div>
+          <div style="position:relative; height:220px;"><canvas id="catChart"></canvas></div>
         </div>
 
         <div class="card">
           <div class="sec-head" style="margin:0 0 8px;">
-            <span class="sec-title">העברות תקציב החודש (${m.transfers.length})</span>
+            <span class="sec-title">סיכום ${esc(m.monthKey)} והעברות תקציב (${m.transfers.length})</span>
             <button class="sec-link" id="btnNewMoveCf">+ העברה</button>
           </div>
-          ${m.transfers.length === 0 ? '<p class="text-muted" style="font-size:13px; margin:0;">לא בוצעו העברות תקציב החודש.</p>' : m.transfers.map(tr => `
+          <div class="detail-row"><span>הכנסות</span><strong class="text-emerald">${fmt(m.incomeTotal, true)}</strong></div>
+          <div class="detail-row"><span>שוטפות + קבועות</span><strong>${fmt(-m.totalSpent)}</strong></div>
+          ${m.transfers.map(tr => `
             <div class="detail-row">
-              <span>${esc(catDisplayName(tr.fromCategory))} ← <strong>${esc(catDisplayName(tr.toCategory))}</strong></span>
+              <span>⇄ ${esc(catDisplayName(tr.fromCategory))} ← <strong>${esc(catDisplayName(tr.toCategory))}</strong></span>
               <div style="display:flex; align-items:center; gap:8px;">
                 <span class="status-chip chip-cobalt">${fmt(tr.amount)}</span>
                 <button class="close-btn del-tr-btn" data-tr-id="${esc(tr.id)}" title="בטל העברה" style="width:26px;height:26px;font-size:12px;">✕</button>
@@ -1519,6 +1679,14 @@
           `).join('')}
         </div>
       `;
+
+      main.querySelectorAll('[data-jump-ym]').forEach(el => {
+        el.addEventListener('click', () => {
+          ui.selectedMonth = el.dataset.jumpYm;
+          render();
+          showToast('מציג את חודש ' + ui.selectedMonth);
+        });
+      });
 
       document.getElementById('btnNewMoveCf').addEventListener('click', () => openMoveBudgetSheet(m));
       main.querySelectorAll('.del-tr-btn').forEach(btn => {
@@ -1533,54 +1701,102 @@
         });
       });
 
-      const chartCats = m.dailyCats.filter(c => c.spent > 0);
-      if (chartCats.length > 0 && window.Chart) {
+      const chartSlice = historyRows.slice(0, 6).reverse();
+      if (chartSlice.length > 0 && window.Chart) {
         const isDark = ui.theme === 'dark';
+        const txtColor = isDark ? '#F7F3EC' : '#1B1815';
+        const gridColor = isDark ? 'rgba(255,245,232,0.08)' : 'rgba(38,30,20,0.07)';
         activeChart = new Chart(document.getElementById('catChart').getContext('2d'), {
-          type: 'doughnut',
+          type: 'bar',
           data: {
-            labels: chartCats.map(c => c.hebrewName || c.name),
-            datasets: [{ data: chartCats.map(c => Math.round(c.spent)), backgroundColor: chartCats.map(c => c.color), borderColor: isDark ? '#1F1C19' : '#FFFFFF', borderWidth: 3 }]
+            labels: chartSlice.map(r => r.ym),
+            datasets: [
+              { label: 'הכנסות', data: chartSlice.map(r => Math.round(r.income)), backgroundColor: isDark ? '#34D399' : '#0E8A5E', borderRadius: 6 },
+              { label: 'הוצאות', data: chartSlice.map(r => Math.round(r.spent)), backgroundColor: isDark ? '#FF824D' : '#D95B26', borderRadius: 6 }
+            ]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '64%',
-            plugins: { legend: { position: 'bottom', rtl: true, labels: { color: isDark ? '#F7F3EC' : '#1B1815', font: { family: 'Heebo', size: 12 }, usePointStyle: true } } }
+            plugins: { legend: { position: 'bottom', rtl: true, labels: { color: txtColor, font: { family: 'Heebo', size: 12 }, usePointStyle: true } } },
+            scales: {
+              x: { ticks: { color: txtColor, font: { family: 'Heebo', size: 11 } }, grid: { display: false } },
+              y: { ticks: { color: txtColor, font: { family: 'Heebo', size: 11 }, callback: v => '$' + Number(v).toLocaleString() }, grid: { color: gridColor } }
+            }
           }
         });
       }
     }
 
     function renderTrips(main) {
+      const m = computeMonthMetrics(ui.selectedMonth);
+      const rollCats = m.catStats.filter(c => c.rollover);
       const trips = appData.trips || [];
       const allTxs = appData.transactions || [];
+      const rollStart = appData.rolloverStartMonth || '2027-01';
+
       main.innerHTML = `
         <div class="sec-head" style="margin-top:0;">
-          <h1 class="greeting-title" style="font-size:22px;">מעטפות חופשות</h1>
-          <button class="today-chip" id="btnNewTrip">+ חופשה</button>
+          <h1 class="greeting-title" style="font-size:22px;">קופות ואירועים</h1>
+          <button class="today-chip" id="btnNewTrip">+ אירוע / חופשה</button>
         </div>
-        ${trips.length === 0 ? '<div class="card text-muted" style="text-align:center;">אין חופשות מוגדרות עדיין</div>' : trips.map(tr => {
-          const spent = allTxs.filter(t => t.trip === tr.name && t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0);
+
+        <div class="sec-head">
+          <span class="sec-title">🔄 קופות מתגלגלות (Rollover)</span>
+          <span class="tx-meta">צבירה מ-${esc(rollStart)}</span>
+        </div>
+
+        <div class="cat-list">
+          ${rollCats.length === 0 ? '<div class="card text-muted" style="font-size:13px;">אין עדיין קטגוריות מתגלגלות. אפשר להפעיל 🔄 בתוך עריכת תקציב של כל קטגוריה.</div>' : rollCats.map(c => `
+            <div class="cat-card" data-roll-cat="${esc(c.name)}">
+              <div class="cat-row-top" style="margin-bottom:6px;">
+                <div class="cat-id">
+                  <div class="cat-emoji">${c.emoji}</div>
+                  <div>
+                    <div class="cat-name"><span>${esc(c.hebrewName || c.name)}</span></div>
+                    <div class="cat-sub">בסיס ${fmt(c.baseBudget)}${c.rolledIn > 0 ? ' + צבירה ' + fmt(c.rolledIn) : ''}</div>
+                  </div>
+                </div>
+                <div class="cat-amounts">
+                  <div class="cat-rem ${c.rem < 0 ? 'text-crimson' : 'text-emerald'}">${c.rem < 0 ? 'חריגה ' + fmt(Math.abs(c.rem)) : 'פנוי ' + fmt(c.rem)}</div>
+                  <div class="cat-spent-lbl">הוצאו ${fmt(c.spent)}</div>
+                </div>
+              </div>
+              <div class="bento-bar"><div class="bento-bar-fill" style="width:${Math.min(100, c.pct)}%; background:${c.rem < 0 ? 'var(--crimson)' : 'var(--cobalt)'};"></div></div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="sec-head" style="margin-top:6px;">
+          <span class="sec-title">✈️ מעטפות חופשות ופרויקטים (${trips.length})</span>
+        </div>
+
+        ${trips.length === 0 ? '<div class="card text-muted" style="text-align:center; font-size:13px;">אין מעטפות פעילות עדיין — לחץ על "+ אירוע / חופשה" להוספה</div>' : trips.map(tr => {
+          const tripTxs = allTxs.filter(t => t.trip === tr.name && t.amount < 0);
+          const spent = tripTxs.reduce((s, t) => s + Math.abs(t.amount), 0);
           const bud = Number(tr.budget || 0);
           const pct = bud > 0 ? Math.min(100, Math.round((spent / bud) * 100)) : 0;
           return `
             <div class="card">
               <div class="bento-head" style="margin-bottom:6px;">
-                <span style="font-size:15px;">✈️ ${esc(tr.name)}</span>
-                <span class="status-chip chip-cobalt ltr-num">${esc(tr.startDate || '')}</span>
+                <span style="font-size:15px;">🎯 ${esc(tr.name)}</span>
+                <span class="status-chip chip-cobalt ltr-num">${esc(tr.startDate || 'פרויקט')}</span>
               </div>
               <div class="bento-num-row" style="margin-bottom:8px;">
                 <span class="bento-big">${fmt(spent)}</span>
-                <span class="bento-denom">מתוך ${fmt(bud)}</span>
+                <span class="bento-denom">מתוך ${fmt(bud)} (${tripTxs.length} תנועות)</span>
               </div>
               <div class="bento-bar"><div class="bento-bar-fill" style="width:${pct}%; background:var(--cobalt);"></div></div>
-              <div class="cat-sub" style="margin-top:8px;">נותרו ${fmt(bud - spent)}</div>
+              <div class="cat-sub" style="margin-top:8px;">${bud - spent >= 0 ? 'נותרו ' + fmt(bud - spent) : 'חריגה ' + fmt(Math.abs(bud - spent))}</div>
             </div>
           `;
         }).join('')}
       `;
+
       document.getElementById('btnNewTrip').addEventListener('click', openNewTripSheet);
+      main.querySelectorAll('[data-roll-cat]').forEach(el => {
+        el.addEventListener('click', () => openCategorySheet(m, el.dataset.rollCat));
+      });
     }
 
     function renderInsights(main, m) {
@@ -1601,6 +1817,7 @@
         <div class="card">
           <div class="sec-title" style="margin-bottom:10px;">כלי ניהול מתקדמים</div>
           <div style="display:flex; flex-direction:column; gap:9px;">
+            <button class="btn-secondary" id="btnProposalTools" style="width:100%;">✨ הצעת תקציב ריאלית (90 יום)</button>
             <button class="btn-secondary" id="btnCsvImport" style="width:100%;">📥 ייבוא והעשרת CSV מהבנק</button>
             <button class="btn-secondary" id="btnSmartRules" style="width:100%;">⚡ החל חוקים חכמים מחדש</button>
             <button class="btn-secondary" id="btnShareFromTools" style="width:100%;">🔗 קישור כניסה מהיר לאשתי / הגדרות חיבור</button>
@@ -1619,6 +1836,7 @@
         } catch (e) { box.textContent = 'שגיאה: ' + e.message; }
       });
 
+      document.getElementById('btnProposalTools').addEventListener('click', () => openBudgetProposalSheet(addMonthsYm((appData.today || '2026-12').slice(0, 7), 1)));
       document.getElementById('btnCsvImport').addEventListener('click', openCsvSheet);
       document.getElementById('btnSmartRules').addEventListener('click', async () => {
         showToast('מריץ חוקים חכמים...');
@@ -1783,6 +2001,13 @@
               <label>קטגוריה</label>
               <select class="select" id="edCat">${cats.map(c => `<option value="${esc(c.name)}" ${c.name === tx.category ? 'selected' : ''}>${CAT_ICONS[c.name] || '📌'} ${esc(c.hebrewName || c.name)}</option>`).join('')}</select>
             </div>
+            <div class="field">
+              <label>שיוך למעטפת אירוע / חופשה (אופציונלי)</label>
+              <select class="select" id="edTrip">
+                <option value="">ללא שיוך מיוחד</option>
+                ${(appData.trips || []).map(tr => `<option value="${esc(tr.name)}" ${tr.name === tx.trip ? 'selected' : ''}>🎯 ${esc(tr.name)}</option>`).join('')}
+              </select>
+            </div>
             <div class="field"><label>הערה</label><input class="input" id="edNote" value="${esc(tx.note || '')}" /></div>
             <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; margin-bottom:14px;">
               <input type="checkbox" id="edSaveRule" style="width:17px;height:17px;" />
@@ -1795,18 +2020,34 @@
             document.getElementById('btnStartSplit').addEventListener('click', () => { isSplitMode = true; renderTxSheet(); });
             document.getElementById('btnSaveTx').addEventListener('click', async () => {
               const btn = document.getElementById('btnSaveTx');
-              btn.disabled = true; btn.textContent = 'שומר...';
+              const merch = document.getElementById('edMerch').value.trim().replace(/⚠️/g, '').trim();
+              const cat = document.getElementById('edCat').value;
+              const trip = document.getElementById('edTrip').value;
+              const note = document.getElementById('edNote').value.trim();
+              const saveRule = document.getElementById('edSaveRule').checked;
+
+              // Optimistic local update so UI stays instant and never resets to 0
+              const prevSnap = { category: tx.category, cleanMerchant: tx.cleanMerchant, trip: tx.trip, note: tx.note, taggedBy: tx.taggedBy };
+              tx.category = cat;
+              if (merch) tx.cleanMerchant = merch;
+              tx.trip = trip;
+              tx.note = note;
+              tx.taggedBy = 'Manual';
+              saveCache(appData);
+              closeSheet();
+              render();
+              showToast('שומר בגיליון...');
+
               try {
-                const merch = document.getElementById('edMerch').value.trim();
-                const cat = document.getElementById('edCat').value;
-                const note = document.getElementById('edNote').value.trim();
-                const saveRule = document.getElementById('edSaveRule').checked;
-                const data = await callApi('updateTransactionCategory', [tx.id, cat, saveRule, merch, merch, tx.trip || '', note]);
-                saveCache(data);
-                closeSheet();
-                render();
+                await callApi('updateTransactionCategory', [tx.id, cat, saveRule, merch, merch, trip, note]);
                 showToast('התנועה עודכנה ✓');
-              } catch (e) { showToast(e.message); btn.disabled = false; btn.textContent = 'שמור שינויים'; }
+                if (saveRule) refreshData(true);
+              } catch (e) {
+                Object.assign(tx, prevSnap);
+                saveCache(appData);
+                render();
+                showToast('שגיאה בשמירה: ' + e.message);
+              }
             });
             document.getElementById('btnDelTx').addEventListener('click', async () => {
               const btn = document.getElementById('btnDelTx');
@@ -2029,6 +2270,66 @@
           } catch (e) { showToast(e.message); btn.disabled = false; btn.textContent = 'צור חופשה'; }
         });
       });
+    }
+
+    async function openBudgetProposalSheet(targetMonth) {
+      openSheet('✨ הצעת תקציב לפי 90 יום (' + targetMonth + ')', '<p class="text-muted" style="text-align:center; padding:24px 0;">מחשב ממוצעים מ-90 הימים האחרונים... ⏳</p>');
+      try {
+        const prop = await callApi('generateRealisticBudgetProposal', []);
+        const items = prop.items || [];
+        const renderTotal = () => {
+          let tot = 0;
+          document.querySelectorAll('.prop-inp').forEach(el => { tot += Math.max(0, Number(el.value) || 0); });
+          const elTot = document.getElementById('propTotalVal');
+          if (elTot) elTot.innerHTML = fmt(tot);
+          return tot;
+        };
+
+        openSheet('✨ הצעת תקציב ל-' + targetMonth, `
+          <div class="split-banner">
+            <span>ממוצע הכנסות: <strong class="text-emerald">${fmt(prop.avgMonthlyIncome)}</strong></span>
+            <span>סה״כ מוצע: <strong id="propTotalVal">${fmt(prop.suggestedOverall)}</strong></span>
+          </div>
+          <p class="text-muted" style="font-size:12px; margin:0 0 10px;">
+            מבוסס על ${prop.spanDays || 90} ימים (${prop.effectiveMonths || 3} חודשים). אפשר לשנות כל סכום לפני האישור:
+          </p>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+            ${items.map(it => `
+              <div style="display:grid; grid-template-columns:1fr 96px; gap:8px; align-items:center; padding:8px 10px; background:var(--surface-soft); border-radius:14px;">
+                <div>
+                  <div style="font-weight:800; font-size:13.5px;">${CAT_ICONS[it.name] || '📌'} ${esc(it.hebrewName || it.name)}</div>
+                  <div class="tx-meta">נוכחי ${fmt(it.currentBudget)} · ממוצע ${fmt(it.monthlyAvg)}</div>
+                </div>
+                <input class="input ltr-num prop-inp" data-cat="${esc(it.name)}" type="number" step="25" value="${Number(it.suggested || 0)}" style="padding:8px 10px; text-align:center;" />
+              </div>
+            `).join('')}
+          </div>
+          <button class="btn-primary" id="btnApplyProp" style="width:100%;">אשר והחל על ${esc(targetMonth)} קדימה</button>
+        `, () => {
+          document.querySelectorAll('.prop-inp').forEach(el => el.addEventListener('input', renderTotal));
+          document.getElementById('btnApplyProp').addEventListener('click', async () => {
+            const btn = document.getElementById('btnApplyProp');
+            btn.disabled = true; btn.textContent = 'מעדכן תקציבים...';
+            const map = {};
+            let total = 0;
+            document.querySelectorAll('.prop-inp').forEach(el => {
+              const v = Math.max(0, Number(el.value) || 0);
+              map[el.dataset.cat] = v;
+              total += v;
+            });
+            try {
+              const data = await callApi('applyProposedBudgets', [total, map, targetMonth]);
+              saveCache(data);
+              ui.selectedMonth = targetMonth;
+              closeSheet();
+              render();
+              showToast('התקציב ל-' + targetMonth + ' עודכן ✓');
+            } catch (e) { showToast(e.message); btn.disabled = false; btn.textContent = 'אשר והחל על ' + targetMonth + ' קדימה'; }
+          });
+        });
+      } catch (e) {
+        openSheet('✨ הצעת תקציב (90 יום)', '<p class="text-crimson">' + esc(e.message) + '</p>');
+      }
     }
 
     function openCsvSheet() {
